@@ -76,9 +76,10 @@ try {
     ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 
 } catch (Throwable $e) {
+    error_log('api/branches.php error: ' . $e->getMessage());
     http_response_code(500);
     echo json_encode([
         'status'  => 'error',
-        'message' => $e->getMessage(),
+        'message' => 'Internal server error',
     ]);
 }

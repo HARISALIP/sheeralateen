@@ -31,10 +31,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     /* ── LEAJLAK DELIVERY ── */
     if ($tab === 'leajlak') {
-        $env   = $_POST['leajlak_environment'] ?? 'production';
-        $token = trim($_POST['leajlak_api_token'] ?? '');
+        $env           = $_POST['leajlak_environment'] ?? 'production';
+        $token         = trim($_POST['leajlak_api_token'] ?? '');
+        $webhookSecret = trim($_POST['leajlak_webhook_secret'] ?? '');
         save_setting($db, 'leajlak_environment', $env);
         save_setting($db, 'leajlak_api_token', $token);
+        save_setting($db, 'leajlak_webhook_secret', $webhookSecret);
 
         ActivityLogger::log((int) $_SESSION['user_id'], 'settings_updated', 'Leajlak settings were updated (Mode: ' . $env . ').');
         flash('success', 'Leajlak settings saved successfully.');
@@ -442,6 +444,14 @@ $timezones = [
                         <textarea name="leajlak_api_token" id="leajlak_api_token" class="form-control" rows="5" style="font-family: monospace; font-size: 13px;" placeholder="Paste your Bearer token here..." required><?= e(get_setting($db, 'leajlak_api_token', '')) ?></textarea>
                         <span class="text-muted" style="font-size: 13px; display: block; margin-top: 5px;">
                             Get this token from the <strong>Config Access &rarr; Api Key</strong> section of your Leajlak dashboard.
+                        </span>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 24px;">
+                        <label for="leajlak_webhook_secret" style="font-weight: 600;">Webhook Authorization Secret</label>
+                        <input type="password" name="leajlak_webhook_secret" id="leajlak_webhook_secret" class="form-control" style="font-family: monospace; font-size: 13px;" value="<?= e(get_setting($db, 'leajlak_webhook_secret', '')) ?>" placeholder="Enter webhook secret sent in Authorization header">
+                        <span class="text-muted" style="font-size: 13px; display: block; margin-top: 5px;">
+                            Must match the Authorization header configured in Leajlak webhook settings.
                         </span>
                     </div>
 

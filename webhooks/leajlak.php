@@ -2,8 +2,8 @@
 error_reporting(0);
 set_exception_handler(function($e) {
     http_response_code(500);
-    error_log("FATAL: " . $e->getMessage());
-    echo "Fatal Error: " . $e->getMessage();
+    error_log("webhooks/leajlak.php FATAL: " . $e->getMessage());
+    echo "Internal Server Error";
 });
 
 $rawPayload = file_get_contents("php://input");
@@ -18,8 +18,16 @@ $processed = 0;
 
 try {
     do {
-        if (!hash_equals("sheeratoken74", $authHeader)) {
+        $webhookSecret = get_setting($db, 'leajlak_webhook_secret', '');
+        if ($webhookSecret === '') {
+            $errorMessage = "Webhook secret not configured";
+            http_response_code(500);
+            break;
+        }
+
+        if (!hash_equals($webhookSecret, $authHeader)) {
             $errorMessage = "Authorization failed";
+            http_response_code(401);
             break;
         }
 
@@ -122,8 +130,15 @@ try {
     ]);
 } catch (PDOException $logEx) {}
 
-http_response_code(200);
-echo "OK";
+$statusCode = http_response_code();
+if ($statusCode === 401) {
+    echo "Unauthorized";
+} elseif ($statusCode === 500) {
+    echo "Webhook secret not configured";
+} else {
+    http_response_code(200);
+    echo "OK";
+}
 
 
 
