@@ -20,7 +20,7 @@ $db = Database::getConnection();
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (!csrf_verify($_POST['csrf_token'] ?? null)) {
-        flash('error', 'Security token mismatch. Please try again.');
+        flash('error', __('Security token mismatch. Please try again.'));
         header('Location: branches.php');
         exit;
     }
@@ -43,7 +43,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $managerId   = !empty($_POST['branch_manager_id']) ? (int) $_POST['branch_manager_id'] : null;
 
         if ($branchName === '' || $branchCode === '') {
-            flash('error', 'Branch name and code are required.');
+            flash('error', __('Branch name and code are required.'));
             header('Location: branches.php');
             exit;
         }
@@ -62,10 +62,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             
             if ($res['success'] && !empty($res['shop_id'])) {
                 $leajlakShopId = $res['shop_id'];
-                flash('success', "Leajlak Shop automatically created with ID: {$leajlakShopId}");
+                flash('success', __('Leajlak Shop automatically created with ID: :id', [':id' => $leajlakShopId]));
             } else {
                 // We won't block the branch creation, just show a warning.
-                flash('warning', "Branch created, but failed to auto-create Leajlak Shop: " . ($res['error'] ?? 'Unknown Error'));
+                flash('warning', __('Branch created, but failed to auto-create Leajlak Shop: :error', [':error' => $res['error'] ?? __('Unknown Error')]));
             }
         }
         
@@ -101,12 +101,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     "Branch '{$branchName}' ({$branchCode}) was created.",
                     $newId
                 );
-                flash('success', "Branch '{$branchName}' created successfully.");
+                flash('success', __("Branch ':name' created successfully.", [':name' => $branchName]));
             } catch (PDOException $e) {
                 if ($e->getCode() === '23000') {
-                    flash('error', "Branch code '{$branchCode}' already exists. Please use a unique code.");
+                    flash('error', __("Branch code ':code' already exists. Please use a unique code.", [':code' => $branchCode]));
                 } else {
-                    flash('error', 'An error occurred. Please try again.');
+                    flash('error', __('An error occurred. Please try again.'));
                 }
             }
         } else {
@@ -149,12 +149,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     "Branch '{$branchName}' (ID {$id}) was updated.",
                     $id
                 );
-                flash('success', "Branch '{$branchName}' updated successfully.");
+                flash('success', __("Branch ':name' updated successfully.", [':name' => $branchName]));
             } catch (PDOException $e) {
                 if ($e->getCode() === '23000') {
-                    flash('error', "Branch code '{$branchCode}' already exists. Please use a unique code.");
+                    flash('error', __("Branch code ':code' already exists. Please use a unique code.", [':code' => $branchCode]));
                 } else {
-                    flash('error', 'An error occurred. Please try again.');
+                    flash('error', __('An error occurred. Please try again.'));
                 }
             }
         }
@@ -170,7 +170,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $logAction  = $newStatus === 'active' ? 'branch_activated' : 'branch_deactivated';
         $logDesc    = "Branch ID {$id} was set to '{$newStatus}'.";
         ActivityLogger::log((int) $_SESSION['user_id'], $logAction, $logDesc, $id);
-        flash('success', "Branch status changed to " . ucfirst($newStatus) . ".");
+        flash('success', __('Branch status changed to :status.', [':status' => translate_status(ucfirst($newStatus))]));
 
     /* ── DELETE (soft, with integrity guard) ── */
     } elseif ($action === 'delete') {
@@ -194,15 +194,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $logCount = (int) $logStmt->fetchColumn();
 
         $reasons = [];
-        if ($mgrCount > 0) $reasons[] = "{$mgrCount} assigned manager(s)";
-        if ($ordCount > 0) $reasons[] = "{$ordCount} linked order(s)";
-        if ($logCount > 0) $reasons[] = "historical activity records";
+        if ($mgrCount > 0) $reasons[] = __(':count assigned manager(s)', [':count' => $mgrCount]);
+        if ($ordCount > 0) $reasons[] = __(':count linked order(s)', [':count' => $ordCount]);
+        if ($logCount > 0) $reasons[] = __('historical activity records');
 
         if (!empty($reasons)) {
             flash('error',
-                'This branch cannot be deleted because it is referenced by: '
-                . implode(', ', $reasons)
-                . '. Please <strong>deactivate</strong> the branch instead to preserve historical data integrity.'
+                __('This branch cannot be deleted because it is referenced by: :reasons. Please <strong>deactivate</strong> the branch instead to preserve historical data integrity.', [':reasons' => implode(', ', $reasons)])
             );
         } else {
             $db->prepare("UPDATE branches SET deleted_at = NOW() WHERE id = :id")
@@ -212,7 +210,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'branch_deleted',
                 "Branch ID {$id} was permanently removed."
             );
-            flash('success', 'Branch deleted successfully.');
+            flash('success', __('Branch deleted successfully.'));
         }
     }
 
@@ -268,7 +266,7 @@ $activeBranches = (int) $db->query("SELECT COUNT(*) FROM branches WHERE status='
 
 $flashSuccess = get_flash('success');
 $flashError   = get_flash('error');
-$pageTitle    = 'Branches';
+$pageTitle    = __('Branches');
 
 require_once __DIR__ . '/includes/header.php';
 require_once __DIR__ . '/includes/sidebar.php';
@@ -277,15 +275,14 @@ require_once __DIR__ . '/includes/topbar.php';
 
 <div class="page-header">
     <div>
-        <h1 class="page-title">Branches</h1>
+        <h1 class="page-title"><?= e(__('Branches')) ?></h1>
         <p class="page-subtitle">
-            <?= $totalBranches ?> branch(es) total &mdash; <?= $activeBranches ?> active.
-            Manage locations, managers and status.
+            <?= e(__(':total branch(es) total — :active active. Manage locations, managers and status.', [':total' => $totalBranches, ':active' => $activeBranches])) ?>
         </p>
     </div>
     <div class="page-actions">
         <button class="btn btn-primary" onclick="openModal('addBranchModal')" id="btn-add-branch">
-            <i class="fa-solid fa-plus"></i> Add Branch
+            <i class="fa-solid fa-plus"></i> <?= e(__('Add Branch')) ?>
         </button>
     </div>
 </div>
@@ -314,13 +311,13 @@ require_once __DIR__ . '/includes/topbar.php';
                        name="q"
                        id="search-input"
                        value="<?= e($search) ?>"
-                       placeholder="Search by name, code or email…"
+                       placeholder="<?= e(__('Search by name, code or email…')) ?>"
                        class="form-control">
             </div>
-            <button type="submit" class="btn btn-primary" id="btn-search">Search</button>
+            <button type="submit" class="btn btn-primary" id="btn-search"><?= e(__('Search')) ?></button>
             <span id="clear-btn-wrapper">
                 <?php if ($search): ?>
-                <a href="branches.php" class="btn btn-outline" id="btn-clear">Clear</a>
+                <a href="branches.php" class="btn btn-outline" id="btn-clear"><?= e(__('Clear')) ?></a>
                 <?php endif; ?>
             </span>
         </form>
@@ -330,21 +327,21 @@ require_once __DIR__ . '/includes/topbar.php';
 <!-- Branches Table -->
 <div class="card">
     <div class="card-header">
-        <h2 class="card-title">All Branches</h2>
-        <span class="text-muted" id="result-count" style="font-size:13px;"><?= $totalRows ?> result(s)</span>
+        <h2 class="card-title"><?= e(__('All Branches')) ?></h2>
+        <span class="text-muted" id="result-count" style="font-size:13px;"><?= e(__(':count result(s)', [':count' => $totalRows])) ?></span>
     </div>
     <div class="table-responsive">
         <table class="table" id="branches-table">
             <thead>
                 <tr>
                     <th>#</th>
-                    <th>Branch Name</th>
-                    <th>Code / Shopify Loc</th>
-                    <th>Manager</th>
-                    <th>Contact</th>
-                    <th>Status</th>
-                    <th>Created</th>
-                    <th>Actions</th>
+                    <th><?= e(__('Branch Name')) ?></th>
+                    <th><?= e(__('Code / Shopify Loc')) ?></th>
+                    <th><?= e(__('Manager')) ?></th>
+                    <th><?= e(__('Contact')) ?></th>
+                    <th><?= e(__('Status')) ?></th>
+                    <th><?= e(__('Created')) ?></th>
+                    <th><?= e(__('Actions')) ?></th>
                 </tr>
             </thead>
             <tbody>
@@ -352,7 +349,11 @@ require_once __DIR__ . '/includes/topbar.php';
                 <tr>
                     <td colspan="8" class="empty-state">
                         <i class="fa-solid fa-store"></i>
-                        No branches found<?= $search ? " for <strong>" . e($search) . "</strong>" : '' ?>.
+                        <?php if ($search): ?>
+                            <?= __('No branches found for <strong>:search</strong>.', [':search' => e($search)]) ?>
+                        <?php else: ?>
+                            <?= e(__('No branches found.')) ?>
+                        <?php endif; ?>
                     </td>
                 </tr>
             <?php else: ?>
@@ -373,10 +374,10 @@ require_once __DIR__ . '/includes/topbar.php';
                     </td>
                     <td>
                         <?php if ($branch['manager_name']): ?>
-                            <i class="fa-solid fa-user" style="color:var(--text-muted);font-size:11px;margin-right:4px;"></i>
+                            <i class="fa-solid fa-user" style="color:var(--text-muted);font-size:11px;margin-inline-end:4px;"></i>
                             <?= e($branch['manager_name']) ?>
                         <?php else: ?>
-                            <span class="text-muted" style="font-size:12px;">Unassigned</span>
+                            <span class="text-muted" style="font-size:12px;"><?= e(__('Unassigned')) ?></span>
                         <?php endif; ?>
                     </td>
                     <td>
@@ -386,7 +387,7 @@ require_once __DIR__ . '/includes/topbar.php';
                         <?php endif; ?>
                     </td>
                     <td>
-                        <span class="status <?= e($branch['status']) ?>"><?= ucfirst($branch['status']) ?></span>
+                        <span class="status <?= e($branch['status']) ?>"><?= e(translate_status(ucfirst($branch['status']))) ?></span>
                     </td>
                     <td><small class="text-muted"><?= date('d M Y', strtotime($branch['created_at'])) ?></small></td>
                     <td>
@@ -394,7 +395,7 @@ require_once __DIR__ . '/includes/topbar.php';
                             <!-- Edit -->
                             <button class="btn btn-sm btn-outline"
                                     onclick="editBranch(<?= htmlspecialchars(json_encode($branch), ENT_QUOTES) ?>)"
-                                    title="Edit Branch"
+                                    title="<?= e(__('Edit Branch')) ?>"
                                     id="edit-branch-<?= $branch['id'] ?>">
                                 <i class="fa-solid fa-pen-to-square"></i>
                             </button>
@@ -407,7 +408,7 @@ require_once __DIR__ . '/includes/topbar.php';
                                 <input type="hidden" name="new_status" value="<?= $branch['status'] === 'active' ? 'inactive' : 'active' ?>">
                                 <button type="submit"
                                         class="btn btn-sm <?= $branch['status'] === 'active' ? 'btn-warning' : 'btn-success' ?>"
-                                        title="<?= $branch['status'] === 'active' ? 'Deactivate' : 'Activate' ?>"
+                                        title="<?= e($branch['status'] === 'active' ? __('Deactivate') : __('Activate')) ?>"
                                         id="toggle-btn-<?= $branch['id'] ?>">
                                     <i class="fa-solid fa-<?= $branch['status'] === 'active' ? 'toggle-off' : 'toggle-on' ?>"></i>
                                 </button>
@@ -416,7 +417,7 @@ require_once __DIR__ . '/includes/topbar.php';
                             <!-- Delete -->
                             <button class="btn btn-sm btn-danger"
                                     onclick="confirmDelete(<?= $branch['id'] ?>, '<?= addslashes(e($branch['branch_name'])) ?>')"
-                                    title="Delete Branch"
+                                    title="<?= e(__('Delete Branch')) ?>"
                                     id="delete-branch-<?= $branch['id'] ?>">
                                 <i class="fa-solid fa-trash"></i>
                             </button>
@@ -434,7 +435,7 @@ require_once __DIR__ . '/includes/topbar.php';
     <div class="pagination-wrapper" id="pagination">
         <?php if ($page > 1): ?>
         <a href="?page=<?= $page - 1 ?><?= $search ? '&q=' . urlencode($search) : '' ?>"
-           class="page-btn" id="page-prev">&laquo; Prev</a>
+           class="page-btn" id="page-prev">&laquo; <?= e(__('Previous')) ?></a>
         <?php endif; ?>
 
         <?php for ($i = 1; $i <= $totalPages; $i++): ?>
@@ -445,7 +446,7 @@ require_once __DIR__ . '/includes/topbar.php';
 
         <?php if ($page < $totalPages): ?>
         <a href="?page=<?= $page + 1 ?><?= $search ? '&q=' . urlencode($search) : '' ?>"
-           class="page-btn" id="page-next">Next &raquo;</a>
+           class="page-btn" id="page-next"><?= e(__('Next')) ?> &raquo;</a>
         <?php endif; ?>
     </div>
     <?php endif; ?>
@@ -459,8 +460,8 @@ require_once __DIR__ . '/includes/topbar.php';
 <div id="addBranchModal" class="modal-overlay" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="add-modal-title">
     <div class="modal-dialog">
         <div class="modal-header">
-            <h3 id="add-modal-title">Add New Branch</h3>
-            <button class="modal-close" onclick="closeModal('addBranchModal')" aria-label="Close">&times;</button>
+            <h3 id="add-modal-title"><?= e(__('Add New Branch')) ?></h3>
+            <button class="modal-close" onclick="closeModal('addBranchModal')" aria-label="<?= e(__('Close')) ?>">&times;</button>
         </div>
         <form method="POST" action="branches.php" id="add-branch-form">
             <input type="hidden" name="csrf_token" value="<?= csrf_token() ?>">
@@ -468,63 +469,63 @@ require_once __DIR__ . '/includes/topbar.php';
             <div class="modal-body">
                 <div class="form-grid">
                     <div class="form-group">
-                        <label for="add_branch_name">Branch Name <span class="required">*</span></label>
+                        <label for="add_branch_name"><?= e(__('Branch Name')) ?> <span class="required">*</span></label>
                         <input type="text" name="branch_name" id="add_branch_name" class="form-control" required>
                     </div>
                     <div class="form-group">
-                        <label for="add_branch_code">Branch Code <span class="required">*</span></label>
-                        <input type="text" name="branch_code" id="add_branch_code" class="form-control" required placeholder="e.g. MAIN01" style="text-transform:uppercase;">
+                        <label for="add_branch_code"><?= e(__('Branch Code')) ?> <span class="required">*</span></label>
+                        <input type="text" name="branch_code" id="add_branch_code" class="form-control" required placeholder="<?= e(__('e.g. MAIN01')) ?>" style="text-transform:uppercase;">
                     </div>
                     <div class="form-group" style="display: none;">
-                        <label for="add_shopify_location_id">Shopify Location ID</label>
-                        <input type="number" name="shopify_location_id" id="add_shopify_location_id" class="form-control" placeholder="e.g. 123456789">
+                        <label for="add_shopify_location_id"><?= e(__('Shopify Location ID')) ?></label>
+                        <input type="number" name="shopify_location_id" id="add_shopify_location_id" class="form-control" placeholder="<?= e(__('e.g. 123456789')) ?>">
                     </div>
                     <div class="form-group">
-                        <label for="add_leajlak_shop_id">Leajlak Shop ID</label>
-                        <input type="text" name="leajlak_shop_id" id="add_leajlak_shop_id" class="form-control" placeholder="e.g. 821017856">
+                        <label for="add_leajlak_shop_id"><?= e(__('Leajlak Shop ID')) ?></label>
+                        <input type="text" name="leajlak_shop_id" id="add_leajlak_shop_id" class="form-control" placeholder="<?= e(__('e.g. 821017856')) ?>">
                     </div>
                     <div class="form-group full-width">
-                        <label for="add_address">Address</label>
+                        <label for="add_address"><?= e(__('Address')) ?></label>
                         <textarea name="address" id="add_address" class="form-control" rows="2"></textarea>
                     </div>
                     <div class="form-group">
-                        <label for="add_latitude">Latitude</label>
-                        <input type="text" name="latitude" id="add_latitude" class="form-control" placeholder="e.g. 21.5433">
+                        <label for="add_latitude"><?= e(__('Latitude')) ?></label>
+                        <input type="text" name="latitude" id="add_latitude" class="form-control" placeholder="<?= e(__('e.g. 21.5433')) ?>">
                     </div>
                     <div class="form-group">
-                        <label for="add_longitude">Longitude</label>
-                        <input type="text" name="longitude" id="add_longitude" class="form-control" placeholder="e.g. 39.1728">
+                        <label for="add_longitude"><?= e(__('Longitude')) ?></label>
+                        <input type="text" name="longitude" id="add_longitude" class="form-control" placeholder="<?= e(__('e.g. 39.1728')) ?>">
                     </div>
                     <div class="form-group">
-                        <label for="add_phone">Phone</label>
+                        <label for="add_phone"><?= e(__('Phone')) ?></label>
                         <input type="text" name="phone" id="add_phone" class="form-control">
                     </div>
                     <div class="form-group">
-                        <label for="add_email">Email</label>
+                        <label for="add_email"><?= e(__('Email')) ?></label>
                         <input type="email" name="email" id="add_email" class="form-control">
                     </div>
                     <div class="form-group">
-                        <label for="add_manager_id">Assign Manager</label>
+                        <label for="add_manager_id"><?= e(__('Assign Manager')) ?></label>
                         <select name="branch_manager_id" id="add_manager_id" class="form-control">
-                            <option value="">— Unassigned —</option>
+                            <option value="">— <?= e(__('Unassigned')) ?> —</option>
                             <?php foreach ($managers as $m): ?>
-                            <option value="<?= $m['id'] ?>"><?= e($m['name']) ?> <?= $m['status'] === 'inactive' ? '(Inactive)' : '' ?></option>
+                            <option value="<?= $m['id'] ?>"><?= e($m['name']) ?> <?= $m['status'] === 'inactive' ? '(' . e(translate_status('Inactive')) . ')' : '' ?></option>
                             <?php endforeach; ?>
                         </select>
                     </div>
                     <div class="form-group">
-                        <label for="add_status">Status</label>
+                        <label for="add_status"><?= e(__('Status')) ?></label>
                         <select name="status" id="add_status" class="form-control">
-                            <option value="active">Active</option>
-                            <option value="inactive">Inactive</option>
+                            <option value="active"><?= e(translate_status('Active')) ?></option>
+                            <option value="inactive"><?= e(translate_status('Inactive')) ?></option>
                         </select>
                     </div>
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-outline" onclick="closeModal('addBranchModal')">Cancel</button>
+                <button type="button" class="btn btn-outline" onclick="closeModal('addBranchModal')"><?= e(__('Cancel')) ?></button>
                 <button type="submit" class="btn btn-primary" id="btn-create-branch">
-                    <i class="fa-solid fa-plus"></i> Create Branch
+                    <i class="fa-solid fa-plus"></i> <?= e(__('Create Branch')) ?>
                 </button>
             </div>
         </form>
@@ -535,8 +536,8 @@ require_once __DIR__ . '/includes/topbar.php';
 <div id="editBranchModal" class="modal-overlay" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="edit-modal-title">
     <div class="modal-dialog">
         <div class="modal-header">
-            <h3 id="edit-modal-title">Edit Branch</h3>
-            <button class="modal-close" onclick="closeModal('editBranchModal')" aria-label="Close">&times;</button>
+            <h3 id="edit-modal-title"><?= e(__('Edit Branch')) ?></h3>
+            <button class="modal-close" onclick="closeModal('editBranchModal')" aria-label="<?= e(__('Close')) ?>">&times;</button>
         </div>
         <form method="POST" action="branches.php" id="edit-branch-form">
             <input type="hidden" name="csrf_token" value="<?= csrf_token() ?>">
@@ -545,63 +546,63 @@ require_once __DIR__ . '/includes/topbar.php';
             <div class="modal-body">
                 <div class="form-grid">
                     <div class="form-group">
-                        <label for="edit_branch_name">Branch Name <span class="required">*</span></label>
+                        <label for="edit_branch_name"><?= e(__('Branch Name')) ?> <span class="required">*</span></label>
                         <input type="text" name="branch_name" id="edit_branch_name" class="form-control" required>
                     </div>
                     <div class="form-group">
-                        <label for="edit_branch_code">Branch Code <span class="required">*</span></label>
+                        <label for="edit_branch_code"><?= e(__('Branch Code')) ?> <span class="required">*</span></label>
                         <input type="text" name="branch_code" id="edit_branch_code" class="form-control" required style="text-transform:uppercase;">
                     </div>
                     <div class="form-group" style="display: none;">
-                        <label for="edit_shopify_location_id">Shopify Location ID</label>
+                        <label for="edit_shopify_location_id"><?= e(__('Shopify Location ID')) ?></label>
                         <input type="number" name="shopify_location_id" id="edit_shopify_location_id" class="form-control">
                     </div>
                     <div class="form-group">
-                        <label for="edit_leajlak_shop_id">Leajlak Shop ID</label>
+                        <label for="edit_leajlak_shop_id"><?= e(__('Leajlak Shop ID')) ?></label>
                         <input type="text" name="leajlak_shop_id" id="edit_leajlak_shop_id" class="form-control">
                     </div>
                     <div class="form-group full-width">
-                        <label for="edit_address">Address</label>
+                        <label for="edit_address"><?= e(__('Address')) ?></label>
                         <textarea name="address" id="edit_address" class="form-control" rows="2"></textarea>
                     </div>
                     <div class="form-group">
-                        <label for="edit_latitude">Latitude</label>
+                        <label for="edit_latitude"><?= e(__('Latitude')) ?></label>
                         <input type="text" name="latitude" id="edit_latitude" class="form-control">
                     </div>
                     <div class="form-group">
-                        <label for="edit_longitude">Longitude</label>
+                        <label for="edit_longitude"><?= e(__('Longitude')) ?></label>
                         <input type="text" name="longitude" id="edit_longitude" class="form-control">
                     </div>
                     <div class="form-group">
-                        <label for="edit_phone">Phone</label>
+                        <label for="edit_phone"><?= e(__('Phone')) ?></label>
                         <input type="text" name="phone" id="edit_phone" class="form-control">
                     </div>
                     <div class="form-group">
-                        <label for="edit_email">Email</label>
+                        <label for="edit_email"><?= e(__('Email')) ?></label>
                         <input type="email" name="email" id="edit_email" class="form-control">
                     </div>
                     <div class="form-group">
-                        <label for="edit_manager_id">Assign Manager</label>
+                        <label for="edit_manager_id"><?= e(__('Assign Manager')) ?></label>
                         <select name="branch_manager_id" id="edit_manager_id" class="form-control">
-                            <option value="">— Unassigned —</option>
+                            <option value="">— <?= e(__('Unassigned')) ?> —</option>
                             <?php foreach ($managers as $m): ?>
-                            <option value="<?= $m['id'] ?>"><?= e($m['name']) ?> <?= $m['status'] === 'inactive' ? '(Inactive)' : '' ?></option>
+                            <option value="<?= $m['id'] ?>"><?= e($m['name']) ?> <?= $m['status'] === 'inactive' ? '(' . e(translate_status('Inactive')) . ')' : '' ?></option>
                             <?php endforeach; ?>
                         </select>
                     </div>
                     <div class="form-group">
-                        <label for="edit_status">Status</label>
+                        <label for="edit_status"><?= e(__('Status')) ?></label>
                         <select name="status" id="edit_status" class="form-control">
-                            <option value="active">Active</option>
-                            <option value="inactive">Inactive</option>
+                            <option value="active"><?= e(translate_status('Active')) ?></option>
+                            <option value="inactive"><?= e(translate_status('Inactive')) ?></option>
                         </select>
                     </div>
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-outline" onclick="closeModal('editBranchModal')">Cancel</button>
+                <button type="button" class="btn btn-outline" onclick="closeModal('editBranchModal')"><?= e(__('Cancel')) ?></button>
                 <button type="submit" class="btn btn-primary" id="btn-save-branch">
-                    <i class="fa-solid fa-floppy-disk"></i> Save Changes
+                    <i class="fa-solid fa-floppy-disk"></i> <?= e(__('Save Changes')) ?>
                 </button>
             </div>
         </form>
@@ -612,14 +613,14 @@ require_once __DIR__ . '/includes/topbar.php';
 <div id="deleteModal" class="modal-overlay" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
     <div class="modal-dialog modal-sm">
         <div class="modal-header">
-            <h3 id="delete-modal-title">Confirm Delete</h3>
-            <button class="modal-close" onclick="closeModal('deleteModal')" aria-label="Close">&times;</button>
+            <h3 id="delete-modal-title"><?= e(__('Confirm Delete')) ?></h3>
+            <button class="modal-close" onclick="closeModal('deleteModal')" aria-label="<?= e(__('Close')) ?>">&times;</button>
         </div>
         <div class="modal-body">
-            <p style="font-size:15px;">Are you sure you want to delete <strong id="delete_name_display"></strong>?</p>
+            <p style="font-size:15px;"><?= __('Are you sure you want to delete :name?', [':name' => '<strong id="delete_name_display"></strong>']) ?></p>
             <div class="alert alert-warning" style="margin-top:14px;margin-bottom:0;">
                 <i class="fa-solid fa-circle-info"></i>
-                If this branch has linked managers, orders, or activity history, deletion will be blocked and you will be asked to <strong>deactivate</strong> it instead.
+                <?= __('If this branch has linked managers, orders, or activity history, deletion will be blocked and you will be asked to <strong>deactivate</strong> it instead.') ?>
             </div>
         </div>
         <div class="modal-footer">
@@ -627,9 +628,9 @@ require_once __DIR__ . '/includes/topbar.php';
                 <input type="hidden" name="csrf_token" value="<?= csrf_token() ?>">
                 <input type="hidden" name="action" value="delete">
                 <input type="hidden" name="id" id="delete_id_input">
-                <button type="button" class="btn btn-outline" onclick="closeModal('deleteModal')">Cancel</button>
+                <button type="button" class="btn btn-outline" onclick="closeModal('deleteModal')"><?= e(__('Cancel')) ?></button>
                 <button type="submit" class="btn btn-danger" id="btn-confirm-delete">
-                    <i class="fa-solid fa-trash"></i> Delete
+                    <i class="fa-solid fa-trash"></i> <?= e(__('Delete')) ?>
                 </button>
             </form>
         </div>

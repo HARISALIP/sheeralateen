@@ -142,18 +142,18 @@ require_once __DIR__ . '/includes/topbar.php';
 
 <div class="page-header">
     <div>
-        <h1 class="page-title">Dashboard Overview</h1>
+        <h1 class="page-title"><?= e(__('Dashboard Overview')) ?></h1>
         <p class="page-subtitle">
-            Welcome back, <?= e($_SESSION['name']) ?>.
-            Here is what&rsquo;s happening across your branches.
+            <?= e(__('Welcome back, :name', [':name' => $_SESSION['name']])) ?>.
+            <?= e(__('Here is what is happening across your branches.')) ?>
         </p>
     </div>
     <div class="page-actions">
         <a href="branches.php" class="btn btn-outline" id="btn-manage-branches">
-            <i class="fa-solid fa-store"></i> Manage Branches
+            <i class="fa-solid fa-store"></i> <?= e(__('Manage Branches')) ?>
         </a>
         <a href="managers.php" class="btn btn-primary" id="btn-add-manager">
-            <i class="fa-solid fa-user-plus"></i> Add Manager
+            <i class="fa-solid fa-user-plus"></i> <?= e(__('Add Manager')) ?>
         </a>
     </div>
 </div>
@@ -166,28 +166,28 @@ require_once __DIR__ . '/includes/topbar.php';
         <div class="stat-icon primary"><i class="fa-solid fa-box-open"></i></div>
         <div class="stat-details">
             <h3><?= number_format($totalOrders) ?></h3>
-            <p>Total Orders</p>
+            <p><?= e(__('Total Orders')) ?></p>
         </div>
     </div>
     <div class="stat-card">
         <div class="stat-icon warning"><i class="fa-solid fa-clock"></i></div>
         <div class="stat-details">
             <h3><?= number_format($pendingOrders) ?></h3>
-            <p>Active Orders</p>
+            <p><?= e(__('Active Orders')) ?></p>
         </div>
     </div>
     <div class="stat-card">
         <div class="stat-icon success"><i class="fa-solid fa-check-circle"></i></div>
         <div class="stat-details">
             <h3><?= number_format($deliveredOrders) ?></h3>
-            <p>Delivered</p>
+            <p><?= e(__('Delivered')) ?></p>
         </div>
     </div>
     <div class="stat-card">
         <div class="stat-icon info"><i class="fa-solid fa-store"></i></div>
         <div class="stat-details">
             <h3><?= $activeBranches ?> / <?= $totalBranches ?></h3>
-            <p>Active Branches</p>
+            <p><?= e(__('Active Branches')) ?></p>
         </div>
     </div>
 </div>
@@ -202,7 +202,7 @@ require_once __DIR__ . '/includes/topbar.php';
         </div>
         <div class="stat-details">
             <h3><?= $activeManagers ?> / <?= $totalManagers ?></h3>
-            <p>Active Managers</p>
+            <p><?= e(__('Active Managers')) ?></p>
         </div>
     </div>
     <div class="stat-card">
@@ -210,8 +210,8 @@ require_once __DIR__ . '/includes/topbar.php';
             <i class="fa-solid fa-chart-line"></i>
         </div>
         <div class="stat-details">
-            <h3><a href="reports.php">View Reports &rsaquo;</a></h3>
-            <p>Analytics &amp; Reports</p>
+            <h3><a href="reports.php"><?= e(__('View Reports')) ?> <?= is_rtl() ? '&lsaquo;' : '&rsaquo;' ?></a></h3>
+            <p><?= e(__('Analytics & Reports')) ?></p>
         </div>
     </div>
 </div>
@@ -266,18 +266,18 @@ require_once __DIR__ . '/includes/topbar.php';
     <!-- Recent Orders -->
     <div class="card">
         <div class="card-header">
-            <h2 class="card-title">Recent Orders</h2>
-            <a href="orders.php" class="btn btn-sm btn-outline" id="link-view-all-orders">View All</a>
+            <h2 class="card-title"><?= e(__('Recent Orders')) ?></h2>
+            <a href="orders.php" class="btn btn-sm btn-outline" id="link-view-all-orders"><?= e(__('View All')) ?></a>
         </div>
         <div class="table-responsive">
             <table class="table" id="recent-orders-table">
                 <thead>
                     <tr>
-                        <th>Order #</th>
-                        <th>Branch</th>
-                        <th>Customer</th>
-                        <th>Status</th>
-                        <th>Amount</th>
+                        <th><?= e(__('Order #')) ?></th>
+                        <th><?= e(__('Branch')) ?></th>
+                        <th><?= e(__('Customer')) ?></th>
+                        <th><?= e(__('Status')) ?></th>
+                        <th><?= e(__('Amount')) ?></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -285,18 +285,18 @@ require_once __DIR__ . '/includes/topbar.php';
                     <tr>
                         <td colspan="5" class="empty-state">
                             <i class="fa-solid fa-box"></i>
-                            No orders yet.
+                            <?= e(__('No orders yet.')) ?>
                         </td>
                     </tr>
                 <?php else: ?>
                     <?php foreach ($recentOrders as $order): ?>
                     <tr>
                         <td><a href="order_details.php?id=<?= $order['id'] ?>" style="color:var(--primary); font-weight:700; text-decoration:none;"><strong><?= e($order['order_number']) ?></strong></a></td>
-                        <td><?= $order['branch_name'] ? e($order['branch_name']) : '<span class="text-muted">Unassigned</span>' ?></td>
+                        <td><?= $order['branch_name'] ? e($order['branch_name']) : '<span class="text-muted">' . e(__('Unassigned')) . '</span>' ?></td>
                         <td><?= e($order['customer_name']) ?></td>
                         <td>
                             <span class="status <?= orderStatusClass($order['current_status']) ?>">
-                                <?= e($order['current_status']) ?>
+                                <?= e(translate_status($order['current_status'])) ?>
                             </span>
                         </td>
                         <td><?= number_format($order['total_amount'], 2) ?></td>
@@ -311,12 +311,12 @@ require_once __DIR__ . '/includes/topbar.php';
     <!-- Recent Activity -->
     <div class="card">
         <div class="card-header">
-            <h2 class="card-title">Recent Activity</h2>
-            <a href="activity.php" class="btn btn-sm btn-outline" id="link-view-all-activity">View All</a>
+            <h2 class="card-title"><?= e(__('Recent Activity')) ?></h2>
+            <a href="activity.php" class="btn btn-sm btn-outline" id="link-view-all-activity"><?= e(__('View All')) ?></a>
         </div>
         <div class="card-body" style="padding:16px 24px;">
             <?php if (empty($recentActivity)): ?>
-            <p class="text-muted" style="text-align:center;padding:20px 0;font-size:13px;">No activity recorded yet.</p>
+            <p class="text-muted" style="text-align:center;padding:20px 0;font-size:13px;"><?= e(__('No activity recorded yet.')) ?></p>
             <?php else: ?>
             <ul class="recent-activity-list" id="activity-list">
                 <?php foreach ($recentActivity as $log): ?>
@@ -324,7 +324,7 @@ require_once __DIR__ . '/includes/topbar.php';
                     <div class="activity-dot" style="background:<?= activityDotColor($log['action']) ?>;"></div>
                     <div class="meta">
                         <strong>
-                            <?= $log['user_name'] ? e($log['user_name']) : 'System' ?>
+                            <?= $log['user_name'] ? e($log['user_name']) : e(__('System')) ?>
                             &mdash;
                             <span style="font-weight:400;color:var(--text-muted);">
                                 <?= e(ucwords(str_replace('_', ' ', $log['action']))) ?>
@@ -365,7 +365,7 @@ require_once __DIR__ . '/includes/topbar.php';
             <ul class="mini-list" id="recent-managers-list">
                 <?php foreach ($recentManagers as $mgr): ?>
                 <li class="mini-list-item">
-                    <div class="mini-avatar"><?= strtoupper(substr($mgr['name'], 0, 1)) ?></div>
+                    <div class="mini-avatar"><?= mb_strtoupper(mb_substr($mgr['name'], 0, 1)) ?></div>
                     <div class="item-meta">
                         <strong><?= e($mgr['name']) ?></strong>
                         <span>

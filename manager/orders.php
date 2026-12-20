@@ -12,13 +12,13 @@ $db = Database::getConnection();
 $branchId = (int) $_SESSION['branch_id'];
 
 if (!$branchId) {
-    die('<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><title>Access Denied</title><style>body{font-family:system-ui,-apple-system,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;background:#f5f7fa;text-align:center;} .box{background:#fff;padding:40px;border-radius:12px;box-shadow:0 10px 25px rgba(0,0,0,0.05);max-width:400px;width:90%;} h2{margin-top:0;color:#1e293b;} p{color:#475569;margin-bottom:24px;line-height:1.5;} .btn{display:inline-block;background:#4f46e5;color:#fff;text-decoration:none;padding:12px 24px;border-radius:6px;font-weight:600;transition:0.2s;} .btn:hover{background:#4338ca;}</style></head><body><div class="box"><h2>Access Denied</h2><p>Error: No branch has been assigned to your manager account yet.<br><br>Please contact the Super Admin to assign you to a branch.</p><a href="logout.php" class="btn">Log Out & Return</a></div></body></html>');
+    die('<!DOCTYPE html><html dir="' . lang_dir() . '" lang="' . current_lang() . '"><head><meta name="viewport" content="width=device-width, initial-scale=1"><title>' . e(__('Access Denied')) . '</title><style>body{font-family:system-ui,-apple-system,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;background:#f5f7fa;text-align:center;} .box{background:#fff;padding:40px;border-radius:12px;box-shadow:0 10px 25px rgba(0,0,0,0.05);max-width:400px;width:90%;} h2{margin-top:0;color:#1e293b;} p{color:#475569;margin-bottom:24px;line-height:1.5;} .btn{display:inline-block;background:#4f46e5;color:#fff;text-decoration:none;padding:12px 24px;border-radius:6px;font-weight:600;transition:0.2s;} .btn:hover{background:#4338ca;}</style></head><body><div class="box"><h2>' . e(__('Access Denied')) . '</h2><p>' . e(__('Error: No branch has been assigned to your manager account yet.')) . '<br><br>' . e(__('Please contact the Super Admin to assign you to a branch.')) . '</p><a href="logout.php" class="btn">' . e(__('Log Out & Return')) . '</a></div></body></html>');
 }
 
 // --- POST HANDLER: Update Order Status ---
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'update_status') {
     if (!csrf_verify($_POST['csrf_token'] ?? null)) {
-        flash('error', 'Security token mismatch.');
+        flash('error', __('Security token mismatch.'));
         header('Location: orders.php');
         exit;
     }
@@ -148,14 +148,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                 }
                 
                 if (!empty($leajlakCancelWarning)) {
-                    flash('warning', "Order {$order['order_number']} marked Cancelled locally, but Leajlak Cancel reported: " . $leajlakCancelWarning);
+                    flash('warning', __('Order :num marked Cancelled locally, but Leajlak Cancel reported: :error', [':num' => $order['order_number'], ':error' => $leajlakCancelWarning]));
                 } elseif (!$leajlakSuccess) {
-                    flash('warning', "Order {$order['order_number']} updated, but Leajlak Dispatch FAILED: " . $leajlakError);
+                    flash('warning', __('Order :num updated, but Leajlak Dispatch FAILED: :error', [':num' => $order['order_number'], ':error' => $leajlakError]));
                 } else {
-                    flash('success', "Order {$order['order_number']} updated and synced to Shopify instantly.");
+                    flash('success', __('Order :num updated and synced to Shopify instantly.', [':num' => $order['order_number']]));
                 }
             } else {
-                flash('success', "Order {$order['order_number']} updated locally (not linked to Shopify).");
+                flash('success', __('Order :num updated locally (not linked to Shopify).', [':num' => $order['order_number']]));
             }
         }
     }
@@ -166,7 +166,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
 // --- POST HANDLER: Update Payment Status ---
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'update_payment_status') {
     if (!csrf_verify($_POST['csrf_token'] ?? null)) {
-        flash('error', 'Security token mismatch.');
+        flash('error', __('Security token mismatch.'));
         header('Location: orders.php');
         exit;
     }
@@ -197,7 +197,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                 } catch (Exception $e) {}
             }
 
-            flash('success', "Order {$order['order_number']} payment status updated to " . ucfirst(str_replace('_', ' ', $newPaymentStatus)) . ".");
+            flash('success', __('Order :num payment status updated to :status.', [':num' => $order['order_number'], ':status' => is_rtl() ? translate_status($newPaymentStatus) : ucfirst(str_replace('_', ' ', $newPaymentStatus))]));
         }
     }
     header('Location: orders.php');
@@ -276,7 +276,7 @@ if (!empty($orderIds)) {
 // Fetch branches for assignment dropdown (if needed)
 $branches = $db->query("SELECT id, branch_name FROM branches WHERE status='active' AND deleted_at IS NULL ORDER BY branch_name")->fetchAll();
 
-$pageTitle = 'Orders';
+$pageTitle = __('Orders');
 require_once __DIR__ . '/includes/header.php';
 require_once __DIR__ . '/includes/sidebar.php';
 require_once __DIR__ . '/includes/topbar.php';
@@ -295,14 +295,14 @@ function statusBadge($s) {
         'Returned' => 'status-returned',
         default => 'status-pending'
     };
-    return "<span class=\"status $class $slug\">" . e($s) . "</span>";
+    return "<span class=\"status $class $slug\">" . e(translate_status($s)) . "</span>";
 }
 ?>
 
 <div class="page-header">
     <div>
-        <h1 class="page-title">Orders</h1>
-        <p class="page-subtitle">Manage, assign, and track shopify orders.</p>
+        <h1 class="page-title"><?= e(__('Orders')) ?></h1>
+        <p class="page-subtitle"><?= e(__('Manage, assign, and track shopify orders.')) ?></p>
     </div>
 </div>
 
@@ -318,36 +318,36 @@ function statusBadge($s) {
     <div class="card-body">
         <form method="GET" action="orders.php" class="filter-bar-form">
             <div class="filter-field field-search">
-                <label for="search">Search Orders</label>
+                <label for="search"><?= e(__('Search Orders')) ?></label>
                 <div class="input-with-icon">
                     <i class="fa-solid fa-magnifying-glass"></i>
-                    <input type="text" name="search" id="search" class="form-control" value="<?= e($search) ?>" placeholder="Order #, Name, Phone">
+                    <input type="text" name="search" id="search" class="form-control" value="<?= e($search) ?>" placeholder="<?= e(__('Order #, Name, Phone')) ?>">
                 </div>
             </div>
             <div class="filter-field field-select">
-                <label for="payment">Payment Status</label>
+                <label for="payment"><?= e(__('Payment Status')) ?></label>
                 <select name="payment" id="payment" class="form-control">
-                    <option value="">All Payments</option>
-                    <option value="pending" <?= $filterPayment === 'pending' ? 'selected' : '' ?>>Pending</option>
-                    <option value="paid" <?= $filterPayment === 'paid' ? 'selected' : '' ?>>Paid</option>
-                    <option value="refunded" <?= $filterPayment === 'refunded' ? 'selected' : '' ?>>Refunded</option>
+                    <option value=""><?= e(__('All Payments')) ?></option>
+                    <option value="pending" <?= $filterPayment === 'pending' ? 'selected' : '' ?>><?= e(__('Pending')) ?></option>
+                    <option value="paid" <?= $filterPayment === 'paid' ? 'selected' : '' ?>><?= e(__('Paid')) ?></option>
+                    <option value="refunded" <?= $filterPayment === 'refunded' ? 'selected' : '' ?>><?= e(__('Refunded')) ?></option>
                 </select>
             </div>
             <div class="filter-field field-select">
-                <label for="status">Order Status</label>
+                <label for="status"><?= e(__('Order Status')) ?></label>
                 <select name="status" id="status" class="form-control">
-                    <option value="">All Statuses</option>
+                    <option value=""><?= e(__('All Statuses')) ?></option>
                     <?php foreach(['New','Ready','Out For Delivery','Cancelled'] as $st): ?>
-                        <option value="<?= $st ?>" <?= $filterStatus === $st ? 'selected' : '' ?>><?= $st ?></option>
+                        <option value="<?= $st ?>" <?= $filterStatus === $st ? 'selected' : '' ?>><?= e(translate_status($st)) ?></option>
                     <?php endforeach; ?>
                 </select>
             </div>
             <div class="filter-actions">
                 <button type="submit" class="btn btn-primary btn-filter">
-                    <i class="fa-solid fa-filter"></i> Filter
+                    <i class="fa-solid fa-filter"></i> <?= e(__('Filter')) ?>
                 </button>
                 <?php if ($search || $filterStatus || $filterPayment): ?>
-                <a href="orders.php" class="btn btn-outline btn-clear" title="Clear Filters">Clear</a>
+                <a href="orders.php" class="btn btn-outline btn-clear" title="<?= e(__('Clear Filters')) ?>"><?= e(__('Clear')) ?></a>
                 <?php endif; ?>
             </div>
         </form>
@@ -401,7 +401,7 @@ function statusBadge($s) {
 }
 .input-with-icon i {
     position: absolute;
-    left: 11px;
+    <?= is_rtl() ? 'right' : 'left' ?>: 11px;
     top: 50%;
     transform: translateY(-50%);
     color: #94a3b8;
@@ -409,7 +409,7 @@ function statusBadge($s) {
     pointer-events: none;
 }
 .input-with-icon input {
-    padding-left: 32px !important;
+    padding-inline-start: 32px !important;
 }
 .filter-bar-form .form-control {
     height: 38px;
@@ -677,7 +677,7 @@ function statusBadge($s) {
 .item-more {
     font-size: 11px;
     color: #778399;
-    margin-left: 2px;
+    margin-inline-start: 2px;
     font-weight: 500;
     display: inline-block;
 }
@@ -862,7 +862,7 @@ function statusBadge($s) {
 .action-dropdown-menu {
     display: none;
     position: absolute;
-    right: 0;
+    <?= is_rtl() ? 'left' : 'right' ?>: 0;
     top: calc(100% + 4px);
     background: #ffffff;
     border: 1px solid #e2e8f0;
@@ -871,7 +871,7 @@ function statusBadge($s) {
     min-width: 170px;
     z-index: 100;
     padding: 5px;
-    text-align: left;
+    text-align: start;
 }
 .action-dropdown-menu.show {
     display: block;
@@ -946,14 +946,14 @@ function statusBadge($s) {
         <table class="orders-table">
             <thead>
                 <tr>
-                    <th class="col-order-num">Order #</th>
-                    <th class="col-date">Date</th>
-                    <th class="col-customer">Customer</th>
-                    <th class="col-items">Items</th>
-                    <th class="col-total">Total</th>
-                    <th class="col-payment" style="text-align: center;">Payment</th>
-                    <th class="col-status" style="text-align: center;">Order Status</th>
-                    <th class="col-action" style="text-align: center;">Action</th>
+                    <th class="col-order-num"><?= e(__('Order #')) ?></th>
+                    <th class="col-date"><?= e(__('Date')) ?></th>
+                    <th class="col-customer"><?= e(__('Customer')) ?></th>
+                    <th class="col-items"><?= e(__('Items')) ?></th>
+                    <th class="col-total"><?= e(__('Total')) ?></th>
+                    <th class="col-payment" style="text-align: center;"><?= e(__('Payment')) ?></th>
+                    <th class="col-status" style="text-align: center;"><?= e(__('Order Status')) ?></th>
+                    <th class="col-action" style="text-align: center;"><?= e(__('Action')) ?></th>
                 </tr>
             </thead>
             <tbody>
@@ -961,7 +961,7 @@ function statusBadge($s) {
                 <tr>
                     <td colspan="8" class="empty-state" style="padding: 30px 15px; text-align: center; color: var(--text-muted);">
                         <i class="fa-solid fa-box-open" style="font-size: 24px; margin-bottom: 6px; display: block; opacity: 0.5;"></i>
-                        No orders found.
+                        <?= e(__('No orders found.')) ?>
                     </td>
                 </tr>
             <?php else: ?>
@@ -970,7 +970,7 @@ function statusBadge($s) {
                     <td class="col-order-num">
                         <span class="order-num-pill"><?= e($order['order_number']) ?></span>
                         <?php if ($order['shopify_order_number'] && $order['shopify_order_number'] !== $order['order_number']): ?>
-                            <div style="font-size: 10px; color: var(--text-muted); margin-top: 2px;">Shopify: <?= e($order['shopify_order_number']) ?></div>
+                            <div style="font-size: 10px; color: var(--text-muted); margin-top: 2px;"><?= e(__('Shopify:')) ?> <?= e($order['shopify_order_number']) ?></div>
                         <?php endif; ?>
                     </td>
                     <td class="col-date">
@@ -997,7 +997,7 @@ function statusBadge($s) {
                                 <?php endforeach; ?>
                                 <?php if ($remaining > 0): ?>
                                     <span class="item-more" title="<?= e(implode(', ', array_map(fn($x) => $x['quantity'] . 'x ' . $x['item_name'], array_slice($orderItemList, 2)))) ?>">
-                                        +<?= $remaining ?> more
+                                        <?= e(__('+:count more', [':count' => $remaining])) ?>
                                     </span>
                                 <?php endif; ?>
                             </div>
@@ -1008,8 +1008,8 @@ function statusBadge($s) {
                     <td class="col-total">
                         <div class="total-amount"><?= get_setting($db, 'currency_symbol', 'SAR') . ' ' . number_format($order['total_amount'], 2) ?></div>
                         <?php if (isset($order['shipping_fee']) && (float)$order['shipping_fee'] > 0): ?>
-                            <div class="shipping-tag" title="Shipping Fee">
-                                <i class="fa-solid fa-truck"></i> +<?= number_format($order['shipping_fee'], 2) ?> shipping
+                            <div class="shipping-tag" title="<?= e(__('Shipping Fee')) ?>">
+                                <i class="fa-solid fa-truck"></i> <?= e(__('+:amount shipping', [':amount' => number_format($order['shipping_fee'], 2)])) ?>
                             </div>
                         <?php endif; ?>
                     </td>
@@ -1029,8 +1029,8 @@ function statusBadge($s) {
                               data-number="<?= e($order['order_number']) ?>"
                               data-payment="<?= e($pStatus) ?>"
                               style="cursor: pointer; display: inline-flex; align-items: center; gap: 5px;"
-                              title="Click to change payment status">
-                            <?= ucfirst(str_replace('_', ' ', $pStatus)) ?> <i class="fa-solid fa-pen" style="font-size: 0.65rem; opacity: 0.6;"></i>
+                              title="<?= e(__('Click to change payment status')) ?>">
+                            <?= e(is_rtl() ? translate_status($pStatus) : ucfirst(str_replace('_', ' ', $pStatus))) ?> <i class="fa-solid fa-pen" style="font-size: 0.65rem; opacity: 0.6;"></i>
                         </span>
                     </td>
                     <td class="col-status">
@@ -1044,44 +1044,44 @@ function statusBadge($s) {
                                             data-id="<?= $order['id'] ?>"
                                             data-number="<?= e($order['order_number']) ?>"
                                             data-payment="<?= e($order['payment_status']) ?>"
-                                            title="Mark Ready & Dispatch">
-                                        <i class="fa-solid fa-check"></i> Ready
+                                            title="<?= e(__('Mark Ready & Dispatch')) ?>">
+                                        <i class="fa-solid fa-check"></i> <?= e(__('Ready')) ?>
                                     </button>
                                 <?php elseif ($order['current_status'] === 'Ready'): ?>
                                     <button type="button" class="btn btn-sm btn-action-cancel"
                                             data-id="<?= $order['id'] ?>"
                                             data-number="<?= e($order['order_number']) ?>"
                                             data-payment="<?= e($order['payment_status']) ?>"
-                                            title="Cancel Order & Recall Driver">
-                                        <i class="fa-solid fa-xmark"></i> Cancel
+                                            title="<?= e(__('Cancel Order & Recall Driver')) ?>">
+                                        <i class="fa-solid fa-xmark"></i> <?= e(__('Cancel')) ?>
                                     </button>
                                 <?php elseif ($order['current_status'] === 'Cancelled'): ?>
                                     <button type="button" class="btn btn-sm btn-action-reready"
                                             data-id="<?= $order['id'] ?>"
                                             data-number="<?= e($order['order_number']) ?>"
                                             data-payment="<?= e($order['payment_status']) ?>"
-                                            title="Re-dispatch to Leajlak">
-                                        <i class="fa-solid fa-rotate-right"></i> Re-Dispatch
+                                            title="<?= e(__('Re-dispatch to Leajlak')) ?>">
+                                        <i class="fa-solid fa-rotate-right"></i> <?= e(__('Re-Dispatch')) ?>
                                     </button>
                                 <?php endif; ?>
                             </div>
 
-                            <a href="order_details.php?id=<?= $order['id'] ?>" class="btn btn-sm btn-action-view">View</a>
+                            <a href="order_details.php?id=<?= $order['id'] ?>" class="btn btn-sm btn-action-view"><?= e(__('View')) ?></a>
 
                             <div class="action-menu-wrapper">
-                                <button type="button" class="btn-action-more" aria-label="More actions" title="More options">
+                                <button type="button" class="btn-action-more" aria-label="<?= e(__('More actions')) ?>" title="<?= e(__('More options')) ?>">
                                     <i class="fa-solid fa-ellipsis-vertical"></i>
                                 </button>
                                 <div class="action-dropdown-menu">
                                     <a href="order_details.php?id=<?= $order['id'] ?>" class="dropdown-item">
-                                        <i class="fa-solid fa-file-invoice"></i> Order Details
+                                        <i class="fa-solid fa-file-invoice"></i> <?= e(__('Order Details')) ?>
                                     </a>
                                     <a href="order_details.php?id=<?= $order['id'] ?>" target="_blank" class="dropdown-item">
-                                        <i class="fa-solid fa-arrow-up-right-from-square"></i> Open in New Tab
+                                        <i class="fa-solid fa-arrow-up-right-from-square"></i> <?= e(__('Open in New Tab')) ?>
                                     </a>
                                     <?php if (!empty($order['customer_phone'])): ?>
                                         <a href="tel:<?= htmlspecialchars($order['customer_phone']) ?>" class="dropdown-item">
-                                            <i class="fa-solid fa-phone"></i> Call Customer
+                                            <i class="fa-solid fa-phone"></i> <?= e(__('Call Customer')) ?>
                                         </a>
                                     <?php endif; ?>
                                     <div class="dropdown-divider"></div>
@@ -1089,7 +1089,7 @@ function statusBadge($s) {
                                             data-id="<?= $order['id'] ?>"
                                             data-number="<?= e($order['order_number']) ?>"
                                             data-payment="<?= e($pStatus) ?>">
-                                        <i class="fa-solid fa-credit-card"></i> Change Payment Status
+                                        <i class="fa-solid fa-credit-card"></i> <?= e(__('Change Payment Status')) ?>
                                     </button>
                                     <div class="dropdown-divider"></div>
                                     <?php if ($order['current_status'] !== 'Cancelled'): ?>
@@ -1097,14 +1097,14 @@ function statusBadge($s) {
                                                 data-id="<?= $order['id'] ?>"
                                                 data-number="<?= e($order['order_number']) ?>"
                                                 data-payment="<?= e($order['payment_status']) ?>">
-                                            <i class="fa-solid fa-ban"></i> Cancel Order
+                                            <i class="fa-solid fa-ban"></i> <?= e(__('Cancel Order')) ?>
                                         </button>
                                     <?php else: ?>
                                         <button type="button" class="dropdown-item text-primary btn-menu-reready"
                                                 data-id="<?= $order['id'] ?>"
                                                 data-number="<?= e($order['order_number']) ?>"
                                                 data-payment="<?= e($order['payment_status']) ?>">
-                                            <i class="fa-solid fa-rotate-right"></i> Re-Dispatch
+                                            <i class="fa-solid fa-rotate-right"></i> <?= e(__('Re-Dispatch')) ?>
                                         </button>
                                     <?php endif; ?>
                                 </div>
@@ -1123,7 +1123,7 @@ function statusBadge($s) {
     <div class="card-footer" style="display:flex;justify-content:center;align-items:center;">
         <div style="display:flex;gap:4px;">
             <?php if ($page > 1): ?>
-                <a href="?page=<?= $page - 1 ?>&search=<?= urlencode($search) ?>&status=<?= urlencode($filterStatus) ?>&sync=<?= urlencode($filterSync) ?>" class="btn btn-sm btn-outline">&laquo; Prev</a>
+                <a href="?page=<?= $page - 1 ?>&search=<?= urlencode($search) ?>&status=<?= urlencode($filterStatus) ?>&sync=<?= urlencode($filterSync) ?>" class="btn btn-sm btn-outline">&laquo; <?= e(__('Prev')) ?></a>
             <?php endif; ?>
             
             <?php
@@ -1151,7 +1151,7 @@ function statusBadge($s) {
             ?>
 
             <?php if ($page < $totalPages): ?>
-                <a href="?page=<?= $page + 1 ?>&search=<?= urlencode($search) ?>&status=<?= urlencode($filterStatus) ?>&sync=<?= urlencode($filterSync) ?>" class="btn btn-sm btn-outline">Next &raquo;</a>
+                <a href="?page=<?= $page + 1 ?>&search=<?= urlencode($search) ?>&status=<?= urlencode($filterStatus) ?>&sync=<?= urlencode($filterSync) ?>" class="btn btn-sm btn-outline"><?= e(__('Next')) ?> &raquo;</a>
             <?php endif; ?>
         </div>
     </div>
@@ -1176,7 +1176,7 @@ document.getElementById('btn-manual-sync')?.addEventListener('click', async func
     const btn = this;
     const originalText = btn.innerHTML;
     btn.disabled = true;
-    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Syncing...';
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> ' + <?= json_encode(__('Syncing...'), JSON_UNESCAPED_UNICODE) ?>;
     
     try {
         const formData = new FormData();
@@ -1186,13 +1186,13 @@ document.getElementById('btn-manual-sync')?.addEventListener('click', async func
         const data = await response.json();
         
         if (data.ok) {
-            alert(`Sync completed!\nImported: ${data.stats.imported}\nUpdated: ${data.stats.updated}\nQueue Processed: ${data.stats.queue_processed}`);
+            alert(`${<?= json_encode(__('Sync completed!'), JSON_UNESCAPED_UNICODE) ?>}\n${<?= json_encode(__('Imported:'), JSON_UNESCAPED_UNICODE) ?>} ${data.stats.imported}\n${<?= json_encode(__('Updated:'), JSON_UNESCAPED_UNICODE) ?>} ${data.stats.updated}\n${<?= json_encode(__('Queue Processed:'), JSON_UNESCAPED_UNICODE) ?>} ${data.stats.queue_processed}`);
             window.location.reload();
         } else {
-            alert('Sync failed: ' + data.message);
+            alert(<?= json_encode(__('Sync failed:'), JSON_UNESCAPED_UNICODE) ?> + ' ' + data.message);
         }
     } catch (e) {
-        alert('Network error during sync.');
+        alert(<?= json_encode(__('Network error during sync.'), JSON_UNESCAPED_UNICODE) ?>);
     } finally {
         btn.disabled = false;
         btn.innerHTML = originalText;
@@ -1217,15 +1217,15 @@ document.querySelectorAll('.btn-retry').forEach(btn => {
             const data = await response.json();
             
             if (data.ok) {
-                alert('Job re-enqueued. It will process on next cron run.');
+                alert(<?= json_encode(__('Job re-enqueued. It will process on next cron run.'), JSON_UNESCAPED_UNICODE) ?>);
             } else {
-                alert('Error: ' + data.message);
+                alert(<?= json_encode(__('Error:'), JSON_UNESCAPED_UNICODE) ?> + ' ' + data.message);
             }
         } catch (e) {
-            alert('Network error.');
+            alert(<?= json_encode(__('Network error.'), JSON_UNESCAPED_UNICODE) ?>);
         } finally {
             button.disabled = false;
-            button.innerText = 'Retry';
+            button.innerText = <?= json_encode(__('Retry'), JSON_UNESCAPED_UNICODE) ?>;
         }
     });
 });
@@ -1252,7 +1252,7 @@ document.querySelectorAll('.btn-retry').forEach(btn => {
             
             <div class="modal-header">
                 <h3 class="modal-title" style="color: var(--danger); display: flex; align-items: center; gap: 8px;">
-                    <i class="fa-solid fa-triangle-exclamation"></i> Cancel Order
+                    <i class="fa-solid fa-triangle-exclamation"></i> <?= e(__('Cancel Order')) ?>
                 </h3>
                 <button type="button" class="modal-close" onclick="closeModal('modal-cancel-order')">
                     <i class="fa-solid fa-xmark"></i>
@@ -1261,17 +1261,17 @@ document.querySelectorAll('.btn-retry').forEach(btn => {
             
             <div class="modal-body" style="padding: 20px 24px;">
                 <p style="margin: 0; font-size: 15px; color: var(--text-main);">
-                    Are you sure you want to cancel <strong id="modal_cancel_order_number"></strong>?
+                    <?= __('Are you sure you want to cancel :order?', [':order' => '<strong id="modal_cancel_order_number"></strong>']) ?>
                 </p>
                 <p style="margin: 8px 0 0; font-size: 13px; color: var(--text-muted); line-height: 1.45;">
-                    This will mark the order as <strong>Cancelled</strong> and notify Leajlak to dismiss the delivery captain.
+                    <?= __('This will mark the order as :status and notify Leajlak to dismiss the delivery captain.', [':status' => '<strong>' . e(__('Cancelled')) . '</strong>']) ?>
                 </p>
             </div>
             
             <div class="modal-footer" style="display: flex; justify-content: flex-end; gap: 8px;">
-                <button type="button" class="btn btn-outline" onclick="closeModal('modal-cancel-order')">No, Keep Order</button>
+                <button type="button" class="btn btn-outline" onclick="closeModal('modal-cancel-order')"><?= e(__('No, Keep Order')) ?></button>
                 <button type="submit" class="btn btn-danger" id="btn-submit-cancel">
-                    <i class="fa-solid fa-xmark"></i> Yes, Cancel Order
+                    <i class="fa-solid fa-xmark"></i> <?= e(__('Yes, Cancel Order')) ?>
                 </button>
             </div>
         </form>
@@ -1290,7 +1290,7 @@ document.querySelectorAll('.btn-retry').forEach(btn => {
             
             <div class="modal-header">
                 <h3 class="modal-title" style="color: #b45309; display: flex; align-items: center; gap: 8px;">
-                    <i class="fa-solid fa-rotate-right"></i> Re-Dispatch Order
+                    <i class="fa-solid fa-rotate-right"></i> <?= e(__('Re-Dispatch Order')) ?>
                 </h3>
                 <button type="button" class="modal-close" onclick="closeModal('modal-reready-order')">
                     <i class="fa-solid fa-xmark"></i>
@@ -1299,17 +1299,17 @@ document.querySelectorAll('.btn-retry').forEach(btn => {
             
             <div class="modal-body" style="padding: 20px 24px;">
                 <p style="margin: 0; font-size: 15px; color: var(--text-main);">
-                    Re-dispatch <strong id="modal_reready_order_number"></strong> for delivery?
+                    <?= __('Re-dispatch :order for delivery?', [':order' => '<strong id="modal_reready_order_number"></strong>']) ?>
                 </p>
                 <p style="margin: 8px 0 0; font-size: 13px; color: var(--text-muted); line-height: 1.45;">
-                    This will mark the order as <strong>Ready</strong> and send a fresh driver dispatch request to Leajlak.
+                    <?= __('This will mark the order as :status and send a fresh driver dispatch request to Leajlak.', [':status' => '<strong>' . e(__('Ready')) . '</strong>']) ?>
                 </p>
             </div>
             
             <div class="modal-footer" style="display: flex; justify-content: flex-end; gap: 8px;">
-                <button type="button" class="btn btn-outline" onclick="closeModal('modal-reready-order')">Cancel</button>
+                <button type="button" class="btn btn-outline" onclick="closeModal('modal-reready-order')"><?= e(__('Cancel')) ?></button>
                 <button type="submit" class="btn btn-warning" id="btn-submit-reready">
-                    <i class="fa-solid fa-check"></i> Yes, Re-Dispatch
+                    <i class="fa-solid fa-check"></i> <?= e(__('Yes, Re-Dispatch')) ?>
                 </button>
             </div>
         </form>
@@ -1326,7 +1326,7 @@ document.querySelectorAll('.btn-retry').forEach(btn => {
             
             <div class="modal-header">
                 <h3 class="modal-title" style="display: flex; align-items: center; gap: 8px;">
-                    <i class="fa-solid fa-credit-card" style="color: var(--primary);"></i> Payment Status
+                    <i class="fa-solid fa-credit-card" style="color: var(--primary);"></i> <?= e(__('Payment Status')) ?>
                 </h3>
                 <button type="button" class="modal-close" onclick="closeModal('modal-payment-status')">
                     <i class="fa-solid fa-xmark"></i>
@@ -1335,23 +1335,23 @@ document.querySelectorAll('.btn-retry').forEach(btn => {
             
             <div class="modal-body" style="padding: 20px 24px;">
                 <p style="margin: 0 0 16px; font-size: 14px; color: var(--text-main);">
-                    Update payment status for order <strong id="modal_payment_order_number"></strong>:
+                    <?= __('Update payment status for order :order:', [':order' => '<strong id="modal_payment_order_number"></strong>']) ?>
                 </p>
                 <div class="form-group">
-                    <label for="select_payment_status" style="display: block; margin-bottom: 6px; font-size: 13px; font-weight: 500;">Payment Status</label>
+                    <label for="select_payment_status" style="display: block; margin-bottom: 6px; font-size: 13px; font-weight: 500;"><?= e(__('Payment Status')) ?></label>
                     <select name="new_payment_status" id="select_payment_status" class="form-control" style="width: 100%; padding: 8px 12px; border: 1px solid var(--border-color); border-radius: 6px; font-size: 14px;" required>
-                        <option value="paid">Paid</option>
-                        <option value="pending">Pending</option>
-                        <option value="refunded">Refunded</option>
-                        <option value="failed">Failed</option>
+                        <option value="paid"><?= e(__('Paid')) ?></option>
+                        <option value="pending"><?= e(__('Pending')) ?></option>
+                        <option value="refunded"><?= e(__('Refunded')) ?></option>
+                        <option value="failed"><?= e(__('Failed')) ?></option>
                     </select>
                 </div>
             </div>
             
             <div class="modal-footer" style="display: flex; justify-content: flex-end; gap: 8px;">
-                <button type="button" class="btn btn-outline" onclick="closeModal('modal-payment-status')">Cancel</button>
+                <button type="button" class="btn btn-outline" onclick="closeModal('modal-payment-status')"><?= e(__('Cancel')) ?></button>
                 <button type="submit" class="btn btn-primary" id="btn-submit-payment">
-                    <i class="fa-solid fa-check"></i> Save & Sync
+                    <i class="fa-solid fa-check"></i> <?= e(__('Save & Sync')) ?>
                 </button>
             </div>
         </form>
@@ -1375,7 +1375,7 @@ document.querySelectorAll('.btn-action-ready').forEach(btn => {
     btn.addEventListener('click', function() {
         if (this.disabled) return;
         this.disabled = true;
-        this.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Dispatching...';
+        this.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> ' + <?= json_encode(__('Dispatching...'), JSON_UNESCAPED_UNICODE) ?>;
         
         document.getElementById('quick_order_id').value = this.dataset.id;
         document.getElementById('quick_new_status').value = 'Ready';
@@ -1399,7 +1399,7 @@ document.getElementById('modal-cancel-order')?.querySelector('form')?.addEventLi
     const btn = document.getElementById('btn-submit-cancel');
     if (btn) {
         btn.disabled = true;
-        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Cancelling...';
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> ' + <?= json_encode(__('Cancelling...'), JSON_UNESCAPED_UNICODE) ?>;
     }
 });
 
@@ -1418,7 +1418,7 @@ document.getElementById('modal-reready-order')?.querySelector('form')?.addEventL
     const btn = document.getElementById('btn-submit-reready');
     if (btn) {
         btn.disabled = true;
-        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Dispatching...';
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> ' + <?= json_encode(__('Dispatching...'), JSON_UNESCAPED_UNICODE) ?>;
     }
 });
 
@@ -1487,7 +1487,7 @@ document.getElementById('modal-payment-status')?.querySelector('form')?.addEvent
     const btn = document.getElementById('btn-submit-payment');
     if (btn) {
         btn.disabled = true;
-        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving...';
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> ' + <?= json_encode(__('Saving...'), JSON_UNESCAPED_UNICODE) ?>;
     }
 });
 </script>

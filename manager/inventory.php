@@ -12,7 +12,7 @@ $db = Database::getConnection();
 $branchId = (int) ($_SESSION['branch_id'] ?? 0);
 
 if (!$branchId) {
-    die('Access Denied: No branch assigned.');
+    die(e(__('Access Denied: No branch assigned.')));
 }
 
 // Fetch branch info
@@ -25,7 +25,7 @@ $inventoryService = new InventoryService($db);
 // Handle POST Stock Update
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'update_stock') {
     if (!csrf_verify($_POST['csrf_token'] ?? null)) {
-        flash('error', 'Security token mismatch.');
+        flash('error', __('Security token mismatch. Please try again.'));
         header('Location: inventory.php');
         exit;
     }
@@ -70,8 +70,8 @@ require_once __DIR__ . '/includes/topbar.php';
 
 <div class="page-header" style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px;">
     <div>
-        <h1 class="page-title">Branch Inventory</h1>
-        <p class="page-subtitle">Managing stock for: <strong><?= htmlspecialchars($branch['branch_name'] ?? 'Your Branch') ?></strong> (<?= htmlspecialchars($branch['branch_code'] ?? '') ?>)</p>
+        <h1 class="page-title"><?= e(__('Branch Inventory')) ?></h1>
+        <p class="page-subtitle"><?= e(__('Managing stock for:')) ?> <strong><?= htmlspecialchars($branch['branch_name'] ?? __('Your Branch')) ?></strong> (<?= htmlspecialchars($branch['branch_code'] ?? '') ?>)</p>
     </div>
 </div>
 
@@ -87,22 +87,22 @@ require_once __DIR__ . '/includes/topbar.php';
     <div class="card-body">
         <form method="GET" action="inventory.php" class="form-grid" style="align-items: end; display:flex; gap:12px; flex-wrap:wrap;">
             <div class="form-group" style="flex:2; min-width:200px;">
-                <label for="search">Search Products</label>
-                <input type="text" name="search" id="search" class="form-control" value="<?= htmlspecialchars($search) ?>" placeholder="Product Name or SKU">
+                <label for="search"><?= e(__('Search Products')) ?></label>
+                <input type="text" name="search" id="search" class="form-control" value="<?= htmlspecialchars($search) ?>" placeholder="<?= e(__('Product Name or SKU')) ?>">
             </div>
             <div class="form-group" style="flex:1; min-width:160px;">
-                <label for="status">Stock Status</label>
+                <label for="status"><?= e(__('Stock Status')) ?></label>
                 <select name="status" id="status" class="form-control">
-                    <option value="">All Items</option>
-                    <option value="in_stock" <?= $statusFilter === 'in_stock' ? 'selected' : '' ?>>In Stock (> 0)</option>
-                    <option value="low_stock" <?= $statusFilter === 'low_stock' ? 'selected' : '' ?>>Low Stock (≤ 5)</option>
-                    <option value="out_of_stock" <?= $statusFilter === 'out_of_stock' ? 'selected' : '' ?>>Out of Stock (0)</option>
+                    <option value=""><?= e(__('All Items')) ?></option>
+                    <option value="in_stock" <?= $statusFilter === 'in_stock' ? 'selected' : '' ?>><?= e(__('In Stock (> 0)')) ?></option>
+                    <option value="low_stock" <?= $statusFilter === 'low_stock' ? 'selected' : '' ?>><?= e(__('Low Stock (≤ 5)')) ?></option>
+                    <option value="out_of_stock" <?= $statusFilter === 'out_of_stock' ? 'selected' : '' ?>><?= e(__('Out of Stock (0)')) ?></option>
                 </select>
             </div>
             <div class="form-group" style="display:flex; gap:8px;">
-                <button type="submit" class="btn btn-primary">Filter</button>
+                <button type="submit" class="btn btn-primary"><?= e(__('Filter')) ?></button>
                 <?php if ($search || $statusFilter): ?>
-                    <a href="inventory.php" class="btn btn-outline">Clear</a>
+                    <a href="inventory.php" class="btn btn-outline"><?= e(__('Clear')) ?></a>
                 <?php endif; ?>
             </div>
         </form>
@@ -112,18 +112,18 @@ require_once __DIR__ . '/includes/topbar.php';
 <!-- INVENTORY TABLE -->
 <div class="card" style="margin-bottom: 32px;">
     <div class="card-header" style="display:flex; justify-content:space-between; align-items:center;">
-        <h2 class="card-title">Product Stock List (<?= count($inventory) ?> Items)</h2>
+        <h2 class="card-title"><?= e(__('Product Stock List')) ?> (<?= count($inventory) ?> <?= e(__('Items')) ?>)</h2>
     </div>
     <div class="table-responsive">
         <table class="table">
             <thead>
                 <tr>
-                    <th style="width: 70px;">Image</th>
-                    <th>Product Details</th>
-                    <th>Price</th>
-                    <th style="text-align:center;">Current Stock</th>
-                    <th style="text-align:center;">Status</th>
-                    <th class="text-right" style="min-width: 220px;">Quick Actions</th>
+                    <th style="width: 70px;"><?= e(__('Image')) ?></th>
+                    <th><?= e(__('Product Details')) ?></th>
+                    <th><?= e(__('Price')) ?></th>
+                    <th style="text-align:center;"><?= e(__('Current Stock')) ?></th>
+                    <th style="text-align:center;"><?= e(__('Status')) ?></th>
+                    <th class="text-right" style="min-width: 220px;"><?= e(__('Quick Actions')) ?></th>
                 </tr>
             </thead>
             <tbody>
@@ -131,7 +131,7 @@ require_once __DIR__ . '/includes/topbar.php';
                 <tr>
                     <td colspan="6" class="empty-state">
                         <i class="fa-solid fa-boxes-stacked"></i>
-                        <p>No products found in catalog.</p>
+                        <p><?= e(__('No products found in catalog.')) ?></p>
                     </td>
                 </tr>
             <?php else: ?>
@@ -139,7 +139,7 @@ require_once __DIR__ . '/includes/topbar.php';
                 <?php 
                     $qty = (int)$item['available_quantity'];
                     $badgeClass = $qty <= 0 ? 'inactive' : ($qty <= (int)$item['low_stock_threshold'] ? 'pending' : 'completed');
-                    $badgeLabel = $qty <= 0 ? 'Out of Stock' : ($qty <= (int)$item['low_stock_threshold'] ? "Low Stock ($qty)" : "In Stock ($qty)");
+                    $badgeLabel = $qty <= 0 ? __('Out of Stock') : ($qty <= (int)$item['low_stock_threshold'] ? __('Low Stock') . " ($qty)" : __('In Stock') . " ($qty)");
                 ?>
                 <tr>
                     <td>
@@ -162,21 +162,21 @@ require_once __DIR__ . '/includes/topbar.php';
                         <?= $qty ?>
                     </td>
                     <td style="text-align:center;">
-                        <span class="status <?= $badgeClass ?>"><?= $badgeLabel ?></span>
+                        <span class="status <?= $badgeClass ?>"><?= e($badgeLabel) ?></span>
                     </td>
                     <td class="text-right">
                         <div style="display:inline-flex; gap:6px; align-items:center;">
                             <!-- Set to 0 Quick Button -->
                             <?php if ($qty > 0): ?>
-                            <form method="POST" action="inventory.php" style="display:inline; margin:0;" onsubmit="return confirm('Mark <?= htmlspecialchars(addslashes($item['title'])) ?> as Out of Stock (0)?');">
+                            <form method="POST" action="inventory.php" style="display:inline; margin:0;" onsubmit="return confirm(<?= htmlspecialchars(json_encode(__('Mark :item as Out of Stock (0)?', [':item' => $item['title']]), JSON_UNESCAPED_UNICODE)) ?>);">
                                 <input type="hidden" name="csrf_token" value="<?= csrf_token() ?>">
                                 <input type="hidden" name="action" value="update_stock">
                                 <input type="hidden" name="product_id" value="<?= $item['product_id'] ?>">
                                 <input type="hidden" name="update_mode" value="set">
                                 <input type="hidden" name="quantity" value="0">
                                 <input type="hidden" name="reason" value="Sold Out Today">
-                                <button type="submit" class="btn btn-sm" style="background:#fee2e2; color:#b91c1c; border:none; padding:4px 8px; font-size:12px; font-weight:600;" title="Set stock to 0 immediately">
-                                    <i class="fa-solid fa-ban"></i> Set Out of Stock
+                                <button type="submit" class="btn btn-sm" style="background:#fee2e2; color:#b91c1c; border:none; padding:4px 8px; font-size:12px; font-weight:600;" title="<?= e(__('Set stock to 0 immediately')) ?>">
+                                    <i class="fa-solid fa-ban"></i> <?= e(__('Set Out of Stock')) ?>
                                 </button>
                             </form>
                             <?php endif; ?>
@@ -187,7 +187,7 @@ require_once __DIR__ . '/includes/topbar.php';
                                 data-title="<?= htmlspecialchars($item['title']) ?>" 
                                 data-qty="<?= $qty ?>"
                                 style="padding:4px 10px;">
-                                <i class="fa-solid fa-pen-to-square"></i> Update Qty
+                                <i class="fa-solid fa-pen-to-square"></i> <?= e(__('Update Qty')) ?>
                             </button>
                         </div>
                     </td>
@@ -202,17 +202,17 @@ require_once __DIR__ . '/includes/topbar.php';
 <!-- AUDIT HISTORY SECTION -->
 <div class="card" id="history-section">
     <div class="card-header">
-        <h2 class="card-title"><i class="fa-solid fa-clock-rotate-left"></i> Recent Stock Change History (Your Branch)</h2>
+        <h2 class="card-title"><i class="fa-solid fa-clock-rotate-left"></i> <?= e(__('Recent Stock Change History (Your Branch)')) ?></h2>
     </div>
     <div class="table-responsive">
         <table class="table">
             <thead>
                 <tr>
-                    <th>Date / Time</th>
-                    <th>Product</th>
-                    <th>Change</th>
-                    <th>Reason / Notes</th>
-                    <th>Updated By</th>
+                    <th><?= e(__('Date / Time')) ?></th>
+                    <th><?= e(__('Product')) ?></th>
+                    <th><?= e(__('Change')) ?></th>
+                    <th><?= e(__('Reason / Notes')) ?></th>
+                    <th><?= e(__('Updated By')) ?></th>
                 </tr>
             </thead>
             <tbody>
@@ -220,7 +220,7 @@ require_once __DIR__ . '/includes/topbar.php';
                 <tr>
                     <td colspan="5" class="empty-state">
                         <i class="fa-solid fa-history"></i>
-                        <p>No inventory changes recorded yet.</p>
+                        <p><?= e(__('No inventory changes recorded yet.')) ?></p>
                     </td>
                 </tr>
             <?php else: ?>
@@ -237,17 +237,17 @@ require_once __DIR__ . '/includes/topbar.php';
                     <td><strong><?= htmlspecialchars($log['product_title']) ?></strong></td>
                     <td>
                         <span style="font-weight:600;"><?= $log['previous_quantity'] ?> → <?= $log['new_quantity'] ?></span>
-                        <span class="<?= $deltaClass ?>" style="font-size:12px; margin-left:4px;">(<?= $deltaSign ?>)</span>
+                        <span class="<?= $deltaClass ?>" style="font-size:12px; margin-inline-start:4px;">(<?= $deltaSign ?>)</span>
                     </td>
                     <td>
                         <span class="badge" style="background:#f1f5f9; color:#334155; padding:3px 8px; border-radius:4px; font-size:12px;">
-                            <?= htmlspecialchars($log['reason']) ?>
+                            <?= htmlspecialchars(__($log['reason'])) ?>
                         </span>
                         <?php if (!empty($log['notes'])): ?>
                             <br><small class="text-muted"><?= htmlspecialchars($log['notes']) ?></small>
                         <?php endif; ?>
                     </td>
-                    <td><?= htmlspecialchars($log['user_name'] ?? 'System') ?></td>
+                    <td><?= htmlspecialchars($log['user_name'] ?? __('System')) ?></td>
                 </tr>
                 <?php endforeach; ?>
             <?php endif; ?>
@@ -259,45 +259,45 @@ require_once __DIR__ . '/includes/topbar.php';
 <!-- UPDATE STOCK MODAL -->
 <div id="stockModal" style="display:none; position:fixed; z-index:9999; inset:0; background:rgba(0,0,0,0.5); align-items:center; justify-content:center;">
     <div style="background:#fff; border-radius:12px; width:90%; max-width:440px; padding:24px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.1);">
-        <h3 id="modalTitle" style="margin-top:0; margin-bottom:16px;">Update Stock</h3>
+        <h3 id="modalTitle" style="margin-top:0; margin-bottom:16px;"><?= e(__('Update Stock')) ?></h3>
         <form method="POST" action="inventory.php">
             <input type="hidden" name="csrf_token" value="<?= csrf_token() ?>">
             <input type="hidden" name="action" value="update_stock">
             <input type="hidden" name="product_id" id="modalProductId" value="">
 
             <div class="form-group" style="margin-bottom:14px;">
-                <label>Action Mode</label>
+                <label><?= e(__('Action Mode')) ?></label>
                 <select name="update_mode" id="modalMode" class="form-control" onchange="toggleModeLabel()">
-                    <option value="set">Set Exact Available Count</option>
-                    <option value="adjust">Add (+) or Deduct (-) Stock</option>
+                    <option value="set"><?= e(__('Set Exact Available Count')) ?></option>
+                    <option value="adjust"><?= e(__('Add (+) or Deduct (-) Stock')) ?></option>
                 </select>
             </div>
 
             <div class="form-group" style="margin-bottom:14px;">
-                <label id="qtyLabel">New Quantity</label>
+                <label id="qtyLabel"><?= e(__('New Quantity')) ?></label>
                 <input type="number" name="quantity" id="modalQty" class="form-control" required min="0">
                 <small class="text-muted" id="currentStockHint"></small>
             </div>
 
             <div class="form-group" style="margin-bottom:14px;">
-                <label>Reason for Change <span style="color:#ef4444;">*</span></label>
+                <label><?= e(__('Reason for Change')) ?> <span style="color:#ef4444;">*</span></label>
                 <select name="reason" class="form-control" required>
-                    <option value="Received Daily Shipment">Received Daily Shipment (+)</option>
-                    <option value="Sold Out / Finished">Sold Out / Finished (0)</option>
-                    <option value="Damaged / Expired / Spoiled">Damaged / Expired / Spoiled (-)</option>
-                    <option value="Physical Stock Correction">Physical Stock Correction</option>
-                    <option value="Transfer to Other Branch">Transfer to Other Branch (-)</option>
+                    <option value="Received Daily Shipment"><?= e(__('Received Daily Shipment (+)')) ?></option>
+                    <option value="Sold Out / Finished"><?= e(__('Sold Out / Finished (0)')) ?></option>
+                    <option value="Damaged / Expired / Spoiled"><?= e(__('Damaged / Expired / Spoiled (-)')) ?></option>
+                    <option value="Physical Stock Correction"><?= e(__('Physical Stock Correction')) ?></option>
+                    <option value="Transfer to Other Branch"><?= e(__('Transfer to Other Branch (-)')) ?></option>
                 </select>
             </div>
 
             <div class="form-group" style="margin-bottom:20px;">
-                <label>Optional Notes</label>
-                <input type="text" name="notes" class="form-control" placeholder="e.g. Morning batch arrived from central kitchen">
+                <label><?= e(__('Optional Notes')) ?></label>
+                <input type="text" name="notes" class="form-control" placeholder="<?= e(__('e.g. Morning batch arrived from central kitchen')) ?>">
             </div>
 
             <div style="display:flex; justify-content:flex-end; gap:8px;">
-                <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
-                <button type="submit" class="btn btn-primary">Save Changes</button>
+                <button type="button" class="btn btn-outline" onclick="closeModal()"><?= e(__('Cancel')) ?></button>
+                <button type="submit" class="btn btn-primary"><?= e(__('Save Changes')) ?></button>
             </div>
         </form>
     </div>
@@ -311,6 +311,12 @@ const modalQty = document.getElementById('modalQty');
 const qtyLabel = document.getElementById('qtyLabel');
 const modalMode = document.getElementById('modalMode');
 const currentStockHint = document.getElementById('currentStockHint');
+const invStrings = {
+    updatePrefix: <?= json_encode(__('Update: '), JSON_UNESCAPED_UNICODE) ?>,
+    setExact: <?= json_encode(__('Set Exact Quantity'), JSON_UNESCAPED_UNICODE) ?>,
+    adjustUnits: <?= json_encode(__('Adjustment Units (+ to add, - to deduct)'), JSON_UNESCAPED_UNICODE) ?>,
+    currentHint: <?= json_encode(__('Current stock at your branch: '), JSON_UNESCAPED_UNICODE) ?>
+};
 
 let activeCurrentQty = 0;
 
@@ -320,13 +326,13 @@ document.querySelectorAll('.btn-edit-stock').forEach(btn => {
         const title = this.dataset.title;
         activeCurrentQty = parseInt(this.dataset.qty) || 0;
 
-        modalTitle.innerText = 'Update: ' + title;
+        modalTitle.innerText = invStrings.updatePrefix + title;
         modalProductId.value = pid;
         modalMode.value = 'set';
         modalQty.value = activeCurrentQty;
         modalQty.min = 0;
-        qtyLabel.innerText = 'Set Exact Quantity';
-        currentStockHint.innerText = 'Current stock at your branch: ' + activeCurrentQty;
+        qtyLabel.innerText = invStrings.setExact;
+        currentStockHint.innerText = invStrings.currentHint + activeCurrentQty;
 
         modal.style.display = 'flex';
     });
@@ -334,11 +340,11 @@ document.querySelectorAll('.btn-edit-stock').forEach(btn => {
 
 function toggleModeLabel() {
     if (modalMode.value === 'adjust') {
-        qtyLabel.innerText = 'Adjustment Units (+ to add, - to deduct)';
+        qtyLabel.innerText = invStrings.adjustUnits;
         modalQty.value = 5;
         modalQty.removeAttribute('min');
     } else {
-        qtyLabel.innerText = 'Set Exact Quantity';
+        qtyLabel.innerText = invStrings.setExact;
         modalQty.value = activeCurrentQty;
         modalQty.min = 0;
     }

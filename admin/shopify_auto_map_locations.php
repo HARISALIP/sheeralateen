@@ -22,7 +22,7 @@ try {
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'save_mapping') {
         if (!csrf_verify($_POST['csrf_token'] ?? null)) {
-            flash('error', 'CSRF token mismatch.');
+            flash('error', __('Security token mismatch. Please try again.'));
             header('Location: shopify_auto_map_locations.php');
             exit;
         }
@@ -46,7 +46,7 @@ try {
             }
         }
 
-        flash('success', "Updated Shopify Location mappings successfully ($mappedCount branches mapped).");
+        flash('success', __('Updated Shopify Location mappings successfully (:count branches mapped).', [':count' => $mappedCount]));
         header('Location: shopify_auto_map_locations.php');
         exit;
     }
@@ -66,11 +66,11 @@ require_once __DIR__ . '/includes/topbar.php';
 
 <div class="page-header" style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px;">
     <div>
-        <h1 class="page-title">Shopify Location Mapping</h1>
-        <p class="page-subtitle">Bind your active Shopify Locations to your physical OMS branches.</p>
+        <h1 class="page-title"><?= e(__('Shopify Location Mapping')) ?></h1>
+        <p class="page-subtitle"><?= e(__('Bind your active Shopify Locations to your physical OMS branches.')) ?></p>
     </div>
     <div>
-        <a href="inventory.php" class="btn btn-outline"><i class="fa-solid fa-arrow-left"></i> Back to Inventory</a>
+        <a href="inventory.php" class="btn btn-outline"><i class="fa-solid fa-arrow-<?= is_rtl() ? 'right' : 'left' ?>"></i> <?= e(__('Back to Inventory')) ?></a>
     </div>
 </div>
 
@@ -89,7 +89,7 @@ require_once __DIR__ . '/includes/topbar.php';
 
 <div class="card">
     <div class="card-header">
-        <h2 class="card-title">Shopify Locations (Found <?= count($locations) ?> in Shopify)</h2>
+        <h2 class="card-title"><?= e(__('Shopify Locations')) ?> (<?= e(__('Found :count in Shopify', [':count' => count($locations)])) ?>)</h2>
     </div>
     <div class="card-body">
         <form method="POST" action="shopify_auto_map_locations.php">
@@ -100,10 +100,10 @@ require_once __DIR__ . '/includes/topbar.php';
                 <table class="table">
                     <thead>
                         <tr>
-                            <th>OMS Physical Branch</th>
-                            <th>Branch Code</th>
-                            <th>Assigned Shopify Location</th>
-                            <th>Current Sync Status</th>
+                            <th><?= e(__('OMS Physical Branch')) ?></th>
+                            <th><?= e(__('Branch Code')) ?></th>
+                            <th><?= e(__('Assigned Shopify Location')) ?></th>
+                            <th><?= e(__('Current Sync Status')) ?></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -113,7 +113,7 @@ require_once __DIR__ . '/includes/topbar.php';
                             <td><code><?= htmlspecialchars($b['branch_code']) ?></code></td>
                             <td>
                                 <select name="map[<?= $b['id'] ?>]" class="form-control" style="max-width:320px;">
-                                    <option value="">-- No Shopify Location (Local OMS Stock Only) --</option>
+                                    <option value=""><?= e(__('-- No Shopify Location (Local OMS Stock Only) --')) ?></option>
                                     <?php foreach ($locations as $loc): ?>
                                         <?php 
                                             $selected = ((string)$b['shopify_location_id'] === (string)$loc['id']);
@@ -128,9 +128,9 @@ require_once __DIR__ . '/includes/topbar.php';
                             </td>
                             <td>
                                 <?php if (!empty($b['shopify_location_id'])): ?>
-                                    <span class="status completed"><i class="fa-solid fa-link"></i> Mapped (<?= $b['shopify_location_id'] ?>)</span>
+                                    <span class="status completed"><i class="fa-solid fa-link"></i> <?= e(__('Mapped')) ?> (<?= $b['shopify_location_id'] ?>)</span>
                                 <?php else: ?>
-                                    <span class="status inactive">Local Only</span>
+                                    <span class="status inactive"><?= e(__('Local Only')) ?></span>
                                 <?php endif; ?>
                             </td>
                         </tr>
@@ -140,7 +140,7 @@ require_once __DIR__ . '/includes/topbar.php';
             </div>
 
             <div style="margin-top:20px; display:flex; justify-content:flex-end;">
-                <button type="submit" class="btn btn-primary">Save Location Mappings</button>
+                <button type="submit" class="btn btn-primary"><?= e(__('Save Location Mappings')) ?></button>
             </div>
         </form>
     </div>

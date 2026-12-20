@@ -21,7 +21,7 @@ $db = Database::getConnection();
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (!csrf_verify($_POST['csrf_token'] ?? null)) {
-        flash('error', 'Security token mismatch. Please try again.');
+        flash('error', __('Security token mismatch. Please try again.'));
         header('Location: managers.php');
         exit;
     }
@@ -36,12 +36,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $status   = ($_POST['status'] ?? 'active') === 'inactive' ? 'inactive' : 'active';
 
         if ($name === '' || $email === '' || $password === '') {
-            flash('error', 'Name, email and password are required.');
+            flash('error', __('Name, email and password are required.'));
             header('Location: managers.php');
             exit;
         }
         if (strlen($password) < 8) {
-            flash('error', 'Password must be at least 8 characters.');
+            flash('error', __('Password must be at least 8 characters.'));
             header('Location: managers.php');
             exit;
         }
@@ -64,12 +64,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 "Manager '{$name}' ({$email}) was created.",
                 $branchId
             );
-            flash('success', "Manager '{$name}' created successfully.");
+            flash('success', __("Manager ':name' created successfully.", [':name' => $name]));
         } catch (PDOException $e) {
             if ($e->getCode() === '23000') {
-                flash('error', "Email '{$email}' is already registered. Please use a different email.");
+                flash('error', __("Email ':email' is already registered. Please use a different email.", [':email' => $email]));
             } else {
-                flash('error', 'An error occurred. Please try again.');
+                flash('error', __('An error occurred. Please try again.'));
             }
         }
 
@@ -81,7 +81,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $status   = ($_POST['status'] ?? 'active') === 'inactive' ? 'inactive' : 'active';
 
         if ($name === '' || $email === '') {
-            flash('error', 'Name and email are required.');
+            flash('error', __('Name and email are required.'));
             header('Location: managers.php');
             exit;
         }
@@ -104,12 +104,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 "Manager '{$name}' (ID {$id}) was updated.",
                 $branchId
             );
-            flash('success', "Manager '{$name}' updated successfully.");
+            flash('success', __("Manager ':name' updated successfully.", [':name' => $name]));
         } catch (PDOException $e) {
             if ($e->getCode() === '23000') {
-                flash('error', "Email '{$email}' is already in use. Please use a different email.");
+                flash('error', __("Email ':email' is already in use. Please use a different email.", [':email' => $email]));
             } else {
-                flash('error', 'An error occurred. Please try again.');
+                flash('error', __('An error occurred. Please try again.'));
             }
         }
 
@@ -134,7 +134,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $logDesc,
             $mgrData['branch_id'] ?? null
         );
-        flash('success', "Manager status changed to " . ucfirst($newStatus) . ".");
+        flash('success', __('Manager status changed to :status.', [':status' => translate_status(ucfirst($newStatus))]));
 
     /* ── RESET PASSWORD ── */
     } elseif ($action === 'reset_password') {
@@ -143,9 +143,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $confirm     = $_POST['confirm_password'] ?? '';
 
         if (strlen($newPassword) < 8) {
-            flash('error', 'New password must be at least 8 characters.');
+            flash('error', __('New password must be at least 8 characters.'));
         } elseif ($newPassword !== $confirm) {
-            flash('error', 'Passwords do not match.');
+            flash('error', __('Passwords do not match.'));
         } else {
             $db->prepare("UPDATE users SET password = :pwd WHERE id = :id AND deleted_at IS NULL")
                ->execute([':pwd' => password_hash($newPassword, PASSWORD_DEFAULT), ':id' => $id]);
@@ -159,7 +159,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'manager_password_reset',
                 "Password for manager '{$mgrNameVal}' was reset by Super Admin."
             );
-            flash('success', "Password reset successfully for manager.");
+            flash('success', __('Password reset successfully for manager.'));
         }
 
     /* ── DELETE (soft, with integrity guard) ── */
@@ -192,16 +192,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $branchCount = (int) $branchStmt->fetchColumn();
 
         $reasons = [];
-        if ($logCount   > 0) $reasons[] = "historical activity log entries ({$logCount})";
-        if ($histCount  > 0) $reasons[] = "order status history records ({$histCount})";
-        if ($noteCount  > 0) $reasons[] = "order notes ({$noteCount})";
-        if ($branchCount > 0) $reasons[] = "currently assigned as branch manager";
+        if ($logCount   > 0) $reasons[] = __('historical activity log entries (:count)', [':count' => $logCount]);
+        if ($histCount  > 0) $reasons[] = __('order status history records (:count)', [':count' => $histCount]);
+        if ($noteCount  > 0) $reasons[] = __('order notes (:count)', [':count' => $noteCount]);
+        if ($branchCount > 0) $reasons[] = __('currently assigned as branch manager');
 
         if (!empty($reasons)) {
             flash('error',
-                'This manager cannot be deleted because they are linked to: '
-                . implode(', ', $reasons)
-                . '. Please <strong>deactivate</strong> the manager instead to preserve data integrity.'
+                __('This manager cannot be deleted because they are linked to: :reasons. Please <strong>deactivate</strong> the manager instead to preserve data integrity.', [':reasons' => implode(', ', $reasons)])
             );
         } else {
             $db->prepare("UPDATE users SET deleted_at = NOW() WHERE id = :id AND role = 'branch_manager'")
@@ -211,7 +209,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'manager_deleted',
                 "Manager '" . ($mgrData['name'] ?? "ID {$id}") . "' was permanently removed."
             );
-            flash('success', 'Manager deleted successfully.');
+            flash('success', __('Manager deleted successfully.'));
         }
     }
 
@@ -266,7 +264,7 @@ $activeManagers = (int) $db->query("SELECT COUNT(*) FROM users WHERE role='branc
 
 $flashSuccess = get_flash('success');
 $flashError   = get_flash('error');
-$pageTitle    = 'Managers';
+$pageTitle    = __('Managers');
 
 require_once __DIR__ . '/includes/header.php';
 require_once __DIR__ . '/includes/sidebar.php';
@@ -275,15 +273,14 @@ require_once __DIR__ . '/includes/topbar.php';
 
 <div class="page-header">
     <div>
-        <h1 class="page-title">Branch Managers</h1>
+        <h1 class="page-title"><?= e(__('Branch Managers')) ?></h1>
         <p class="page-subtitle">
-            <?= $totalManagers ?> manager(s) total &mdash; <?= $activeManagers ?> active.
-            Manage accounts, branch assignments and access.
+            <?= e(__(':total manager(s) total — :active active. Manage accounts, branch assignments and access.', [':total' => $totalManagers, ':active' => $activeManagers])) ?>
         </p>
     </div>
     <div class="page-actions">
         <button class="btn btn-primary" onclick="openModal('addManagerModal')" id="btn-add-manager">
-            <i class="fa-solid fa-user-plus"></i> Add Manager
+            <i class="fa-solid fa-user-plus"></i> <?= e(__('Add Manager')) ?>
         </button>
     </div>
 </div>
@@ -310,13 +307,13 @@ require_once __DIR__ . '/includes/topbar.php';
                 <i class="fa-solid fa-search"></i>
                 <input type="text" name="q" id="search-input"
                        value="<?= e($search) ?>"
-                       placeholder="Search by name or email…"
+                       placeholder="<?= e(__('Search by name or email…')) ?>"
                        class="form-control">
             </div>
-            <button type="submit" class="btn btn-primary" id="btn-search">Search</button>
+            <button type="submit" class="btn btn-primary" id="btn-search"><?= e(__('Search')) ?></button>
             <span id="clear-btn-wrapper">
                 <?php if ($search): ?>
-                <a href="managers.php" class="btn btn-outline" id="btn-clear">Clear</a>
+                <a href="managers.php" class="btn btn-outline" id="btn-clear"><?= e(__('Clear')) ?></a>
                 <?php endif; ?>
             </span>
         </form>
@@ -326,20 +323,20 @@ require_once __DIR__ . '/includes/topbar.php';
 <!-- Managers Table -->
 <div class="card">
     <div class="card-header">
-        <h2 class="card-title">All Managers</h2>
-        <span class="text-muted" id="result-count" style="font-size:13px;"><?= $totalRows ?> result(s)</span>
+        <h2 class="card-title"><?= e(__('All Managers')) ?></h2>
+        <span class="text-muted" id="result-count" style="font-size:13px;"><?= e(__(':count result(s)', [':count' => $totalRows])) ?></span>
     </div>
     <div class="table-responsive">
         <table class="table" id="managers-table">
             <thead>
                 <tr>
                     <th>#</th>
-                    <th>Name</th>
-                    <th>Email</th>
-                    <th>Branch</th>
-                    <th>Status</th>
-                    <th>Last Login</th>
-                    <th>Actions</th>
+                    <th><?= e(__('Name')) ?></th>
+                    <th><?= e(__('Email')) ?></th>
+                    <th><?= e(__('Branch')) ?></th>
+                    <th><?= e(__('Status')) ?></th>
+                    <th><?= e(__('Last Login')) ?></th>
+                    <th><?= e(__('Actions')) ?></th>
                 </tr>
             </thead>
             <tbody>
@@ -347,7 +344,11 @@ require_once __DIR__ . '/includes/topbar.php';
                 <tr>
                     <td colspan="7" class="empty-state">
                         <i class="fa-solid fa-users"></i>
-                        No managers found<?= $search ? " for <strong>" . e($search) . "</strong>" : '' ?>.
+                        <?php if ($search): ?>
+                            <?= __('No managers found for <strong>:search</strong>.', [':search' => e($search)]) ?>
+                        <?php else: ?>
+                            <?= e(__('No managers found.')) ?>
+                        <?php endif; ?>
                     </td>
                 </tr>
             <?php else: ?>
@@ -357,7 +358,7 @@ require_once __DIR__ . '/includes/topbar.php';
                     <td>
                         <div style="display:flex;align-items:center;gap:10px;">
                             <div class="mini-avatar" style="width:32px;height:32px;font-size:13px;">
-                                <?= strtoupper(substr($mgr['name'], 0, 1)) ?>
+                                <?= mb_strtoupper(mb_substr($mgr['name'], 0, 1)) ?>
                             </div>
                             <strong><?= e($mgr['name']) ?></strong>
                         </div>
@@ -365,18 +366,18 @@ require_once __DIR__ . '/includes/topbar.php';
                     <td><?= e($mgr['email']) ?></td>
                     <td>
                         <?php if ($mgr['branch_name']): ?>
-                            <i class="fa-solid fa-store" style="color:var(--text-muted);font-size:11px;margin-right:4px;"></i>
+                            <i class="fa-solid fa-store" style="color:var(--text-muted);font-size:11px;margin-inline-end:4px;"></i>
                             <?= e($mgr['branch_name']) ?>
                         <?php else: ?>
-                            <span class="text-muted" style="font-size:12px;">Unassigned</span>
+                            <span class="text-muted" style="font-size:12px;"><?= e(__('Unassigned')) ?></span>
                         <?php endif; ?>
                     </td>
                     <td>
-                        <span class="status <?= e($mgr['status']) ?>"><?= ucfirst($mgr['status']) ?></span>
+                        <span class="status <?= e($mgr['status']) ?>"><?= e(translate_status(ucfirst($mgr['status']))) ?></span>
                     </td>
                     <td>
                         <small class="text-muted">
-                            <?= $mgr['last_login_at'] ? date('d M Y, H:i', strtotime($mgr['last_login_at'])) : 'Never' ?>
+                            <?= $mgr['last_login_at'] ? date('d M Y, H:i', strtotime($mgr['last_login_at'])) : e(__('Never')) ?>
                         </small>
                     </td>
                     <td>
@@ -384,7 +385,7 @@ require_once __DIR__ . '/includes/topbar.php';
                             <!-- Edit -->
                             <button class="btn btn-sm btn-outline"
                                     onclick="editManager(<?= htmlspecialchars(json_encode($mgr), ENT_QUOTES) ?>)"
-                                    title="Edit Manager"
+                                    title="<?= e(__('Edit Manager')) ?>"
                                     id="edit-manager-<?= $mgr['id'] ?>">
                                 <i class="fa-solid fa-pen-to-square"></i>
                             </button>
@@ -392,7 +393,7 @@ require_once __DIR__ . '/includes/topbar.php';
                             <!-- Reset Password -->
                             <button class="btn btn-sm btn-info"
                                     onclick="openResetPassword(<?= $mgr['id'] ?>, '<?= addslashes(e($mgr['name'])) ?>')"
-                                    title="Reset Password"
+                                    title="<?= e(__('Reset Password')) ?>"
                                     id="reset-pwd-<?= $mgr['id'] ?>">
                                 <i class="fa-solid fa-key"></i>
                             </button>
@@ -405,7 +406,7 @@ require_once __DIR__ . '/includes/topbar.php';
                                 <input type="hidden" name="new_status" value="<?= $mgr['status'] === 'active' ? 'inactive' : 'active' ?>">
                                 <button type="submit"
                                         class="btn btn-sm <?= $mgr['status'] === 'active' ? 'btn-warning' : 'btn-success' ?>"
-                                        title="<?= $mgr['status'] === 'active' ? 'Deactivate' : 'Activate' ?>"
+                                        title="<?= e($mgr['status'] === 'active' ? __('Deactivate') : __('Activate')) ?>"
                                         id="toggle-btn-<?= $mgr['id'] ?>">
                                     <i class="fa-solid fa-<?= $mgr['status'] === 'active' ? 'toggle-off' : 'toggle-on' ?>"></i>
                                 </button>
@@ -414,7 +415,7 @@ require_once __DIR__ . '/includes/topbar.php';
                             <!-- Delete -->
                             <button class="btn btn-sm btn-danger"
                                     onclick="confirmDelete(<?= $mgr['id'] ?>, '<?= addslashes(e($mgr['name'])) ?>')"
-                                    title="Delete Manager"
+                                    title="<?= e(__('Delete Manager')) ?>"
                                     id="delete-manager-<?= $mgr['id'] ?>">
                                 <i class="fa-solid fa-trash"></i>
                             </button>
@@ -432,7 +433,7 @@ require_once __DIR__ . '/includes/topbar.php';
     <div class="pagination-wrapper" id="pagination">
         <?php if ($page > 1): ?>
         <a href="?page=<?= $page - 1 ?><?= $search ? '&q=' . urlencode($search) : '' ?>"
-           class="page-btn" id="page-prev">&laquo; Prev</a>
+           class="page-btn" id="page-prev">&laquo; <?= e(__('Previous')) ?></a>
         <?php endif; ?>
 
         <?php for ($i = 1; $i <= $totalPages; $i++): ?>
@@ -443,7 +444,7 @@ require_once __DIR__ . '/includes/topbar.php';
 
         <?php if ($page < $totalPages): ?>
         <a href="?page=<?= $page + 1 ?><?= $search ? '&q=' . urlencode($search) : '' ?>"
-           class="page-btn" id="page-next">Next &raquo;</a>
+           class="page-btn" id="page-next"><?= e(__('Next')) ?> &raquo;</a>
         <?php endif; ?>
     </div>
     <?php endif; ?>
@@ -457,8 +458,8 @@ require_once __DIR__ . '/includes/topbar.php';
 <div id="addManagerModal" class="modal-overlay" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="add-mgr-title">
     <div class="modal-dialog">
         <div class="modal-header">
-            <h3 id="add-mgr-title">Add New Manager</h3>
-            <button class="modal-close" onclick="closeModal('addManagerModal')" aria-label="Close">&times;</button>
+            <h3 id="add-mgr-title"><?= e(__('Add New Manager')) ?></h3>
+            <button class="modal-close" onclick="closeModal('addManagerModal')" aria-label="<?= e(__('Close')) ?>">&times;</button>
         </div>
         <form method="POST" action="managers.php" id="add-manager-form">
             <input type="hidden" name="csrf_token" value="<?= csrf_token() ?>">
@@ -466,30 +467,30 @@ require_once __DIR__ . '/includes/topbar.php';
             <div class="modal-body">
                 <div class="form-grid">
                     <div class="form-group full-width">
-                        <label for="add_name">Full Name <span class="required">*</span></label>
+                        <label for="add_name"><?= e(__('Full Name')) ?> <span class="required">*</span></label>
                         <input type="text" name="name" id="add_name" class="form-control" required>
                     </div>
                     <div class="form-group">
-                        <label for="add_email">Email <span class="required">*</span></label>
+                        <label for="add_email"><?= e(__('Email')) ?> <span class="required">*</span></label>
                         <input type="email" name="email" id="add_email" class="form-control" required>
                     </div>
                     <div class="form-group">
-                        <label for="add_password">Password <span class="required">*</span></label>
-                        <input type="password" name="password" id="add_password" class="form-control" required minlength="8" placeholder="Min. 8 characters">
+                        <label for="add_password"><?= e(__('Password')) ?> <span class="required">*</span></label>
+                        <input type="password" name="password" id="add_password" class="form-control" required minlength="8" placeholder="<?= e(__('Min. 8 characters')) ?>">
                     </div>
                     <div class="form-group">
-                        <label for="add_status">Status</label>
+                        <label for="add_status"><?= e(__('Status')) ?></label>
                         <select name="status" id="add_status" class="form-control">
-                            <option value="active">Active</option>
-                            <option value="inactive">Inactive</option>
+                            <option value="active"><?= e(translate_status('Active')) ?></option>
+                            <option value="inactive"><?= e(translate_status('Inactive')) ?></option>
                         </select>
                     </div>
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-outline" onclick="closeModal('addManagerModal')">Cancel</button>
+                <button type="button" class="btn btn-outline" onclick="closeModal('addManagerModal')"><?= e(__('Cancel')) ?></button>
                 <button type="submit" class="btn btn-primary" id="btn-create-manager">
-                    <i class="fa-solid fa-user-plus"></i> Create Manager
+                    <i class="fa-solid fa-user-plus"></i> <?= e(__('Create Manager')) ?>
                 </button>
             </div>
         </form>
@@ -500,8 +501,8 @@ require_once __DIR__ . '/includes/topbar.php';
 <div id="editManagerModal" class="modal-overlay" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="edit-mgr-title">
     <div class="modal-dialog">
         <div class="modal-header">
-            <h3 id="edit-mgr-title">Edit Manager</h3>
-            <button class="modal-close" onclick="closeModal('editManagerModal')" aria-label="Close">&times;</button>
+            <h3 id="edit-mgr-title"><?= e(__('Edit Manager')) ?></h3>
+            <button class="modal-close" onclick="closeModal('editManagerModal')" aria-label="<?= e(__('Close')) ?>">&times;</button>
         </div>
         <form method="POST" action="managers.php" id="edit-manager-form">
             <input type="hidden" name="csrf_token" value="<?= csrf_token() ?>">
@@ -510,30 +511,30 @@ require_once __DIR__ . '/includes/topbar.php';
             <div class="modal-body">
                 <div class="form-grid">
                     <div class="form-group full-width">
-                        <label for="edit_name">Full Name <span class="required">*</span></label>
+                        <label for="edit_name"><?= e(__('Full Name')) ?> <span class="required">*</span></label>
                         <input type="text" name="name" id="edit_name" class="form-control" required>
                     </div>
                     <div class="form-group">
-                        <label for="edit_email">Email <span class="required">*</span></label>
+                        <label for="edit_email"><?= e(__('Email')) ?> <span class="required">*</span></label>
                         <input type="email" name="email" id="edit_email" class="form-control" required>
                     </div>
                     <div class="form-group">
-                        <label for="edit_mgr_status">Status</label>
+                        <label for="edit_mgr_status"><?= e(__('Status')) ?></label>
                         <select name="status" id="edit_mgr_status" class="form-control">
-                            <option value="active">Active</option>
-                            <option value="inactive">Inactive</option>
+                            <option value="active"><?= e(translate_status('Active')) ?></option>
+                            <option value="inactive"><?= e(translate_status('Inactive')) ?></option>
                         </select>
                     </div>
                 </div>
                 <div class="alert alert-info" style="margin-top:16px;margin-bottom:0;">
                     <i class="fa-solid fa-circle-info"></i>
-                    To change this manager's password, use the <strong>Reset Password</strong> (key icon) action.
+                    <?= __("To change this manager's password, use the <strong>Reset Password</strong> (key icon) action.") ?>
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-outline" onclick="closeModal('editManagerModal')">Cancel</button>
+                <button type="button" class="btn btn-outline" onclick="closeModal('editManagerModal')"><?= e(__('Cancel')) ?></button>
                 <button type="submit" class="btn btn-primary" id="btn-save-manager">
-                    <i class="fa-solid fa-floppy-disk"></i> Save Changes
+                    <i class="fa-solid fa-floppy-disk"></i> <?= e(__('Save Changes')) ?>
                 </button>
             </div>
         </form>
@@ -544,8 +545,8 @@ require_once __DIR__ . '/includes/topbar.php';
 <div id="resetPasswordModal" class="modal-overlay" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="reset-pwd-title">
     <div class="modal-dialog modal-sm">
         <div class="modal-header">
-            <h3 id="reset-pwd-title">Reset Password</h3>
-            <button class="modal-close" onclick="closeModal('resetPasswordModal')" aria-label="Close">&times;</button>
+            <h3 id="reset-pwd-title"><?= e(__('Reset Password')) ?></h3>
+            <button class="modal-close" onclick="closeModal('resetPasswordModal')" aria-label="<?= e(__('Close')) ?>">&times;</button>
         </div>
         <form method="POST" action="managers.php" id="reset-password-form">
             <input type="hidden" name="csrf_token" value="<?= csrf_token() ?>">
@@ -553,21 +554,21 @@ require_once __DIR__ . '/includes/topbar.php';
             <input type="hidden" name="id" id="reset_mgr_id">
             <div class="modal-body">
                 <p style="margin-bottom:16px;font-size:14px;">
-                    Reset password for <strong id="reset_mgr_name"></strong>.
+                    <?= __('Reset password for :name.', [':name' => '<strong id="reset_mgr_name"></strong>']) ?>
                 </p>
                 <div class="form-group" style="margin-bottom:14px;">
-                    <label for="new_password">New Password <span class="required">*</span></label>
-                    <input type="password" name="new_password" id="new_password" class="form-control" required minlength="8" placeholder="Min. 8 characters">
+                    <label for="new_password"><?= e(__('New Password')) ?> <span class="required">*</span></label>
+                    <input type="password" name="new_password" id="new_password" class="form-control" required minlength="8" placeholder="<?= e(__('Min. 8 characters')) ?>">
                 </div>
                 <div class="form-group">
-                    <label for="confirm_password">Confirm Password <span class="required">*</span></label>
-                    <input type="password" name="confirm_password" id="confirm_password" class="form-control" required minlength="8" placeholder="Repeat the password">
+                    <label for="confirm_password"><?= e(__('Confirm Password')) ?> <span class="required">*</span></label>
+                    <input type="password" name="confirm_password" id="confirm_password" class="form-control" required minlength="8" placeholder="<?= e(__('Repeat the password')) ?>">
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-outline" onclick="closeModal('resetPasswordModal')">Cancel</button>
+                <button type="button" class="btn btn-outline" onclick="closeModal('resetPasswordModal')"><?= e(__('Cancel')) ?></button>
                 <button type="submit" class="btn btn-warning" id="btn-reset-pwd">
-                    <i class="fa-solid fa-key"></i> Reset Password
+                    <i class="fa-solid fa-key"></i> <?= e(__('Reset Password')) ?>
                 </button>
             </div>
         </form>
@@ -578,15 +579,14 @@ require_once __DIR__ . '/includes/topbar.php';
 <div id="deleteModal" class="modal-overlay" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="delete-mgr-title">
     <div class="modal-dialog modal-sm">
         <div class="modal-header">
-            <h3 id="delete-mgr-title">Confirm Delete</h3>
-            <button class="modal-close" onclick="closeModal('deleteModal')" aria-label="Close">&times;</button>
+            <h3 id="delete-mgr-title"><?= e(__('Confirm Delete')) ?></h3>
+            <button class="modal-close" onclick="closeModal('deleteModal')" aria-label="<?= e(__('Close')) ?>">&times;</button>
         </div>
         <div class="modal-body">
-            <p style="font-size:15px;">Delete manager <strong id="delete_mgr_name"></strong>?</p>
+            <p style="font-size:15px;"><?= __('Delete manager :name?', [':name' => '<strong id="delete_mgr_name"></strong>']) ?></p>
             <div class="alert alert-warning" style="margin-top:14px;margin-bottom:0;">
                 <i class="fa-solid fa-circle-info"></i>
-                If this manager has activity logs, order notes or history records, deletion will be blocked.
-                Please <strong>deactivate</strong> instead.
+                <?= __('If this manager has activity logs, order notes or history records, deletion will be blocked. Please <strong>deactivate</strong> instead.') ?>
             </div>
         </div>
         <div class="modal-footer">
@@ -594,9 +594,9 @@ require_once __DIR__ . '/includes/topbar.php';
                 <input type="hidden" name="csrf_token" value="<?= csrf_token() ?>">
                 <input type="hidden" name="action" value="delete">
                 <input type="hidden" name="id" id="delete_mgr_id">
-                <button type="button" class="btn btn-outline" onclick="closeModal('deleteModal')">Cancel</button>
+                <button type="button" class="btn btn-outline" onclick="closeModal('deleteModal')"><?= e(__('Cancel')) ?></button>
                 <button type="submit" class="btn btn-danger" id="btn-confirm-delete">
-                    <i class="fa-solid fa-trash"></i> Delete
+                    <i class="fa-solid fa-trash"></i> <?= e(__('Delete')) ?>
                 </button>
             </form>
         </div>

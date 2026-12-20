@@ -12,6 +12,12 @@
 (function() {
     'use strict';
 
+    const I18N = window.SHEERA_I18N || {};
+    function t(key, fallback) {
+        return I18N[key] !== undefined ? I18N[key] : fallback;
+    }
+    const IS_RTL = (I18N.dir === 'rtl' || document.documentElement.dir === 'rtl');
+
     let lastOrderId = null;
     let audioElement = null;
     let audioCtx = null;
@@ -188,11 +194,11 @@
         const btns = document.querySelectorAll('.btn-silence-alert');
         btns.forEach(btn => {
             if (isPlaying) {
-                btn.innerHTML = '<i class="fa-solid fa-volume-high"></i> Silence Sound';
+                btn.innerHTML = '<i class="fa-solid fa-volume-high"></i> ' + t('silence_sound', 'Silence Sound');
                 btn.style.display = 'inline-flex';
                 btn.style.opacity = '1';
             } else {
-                btn.innerHTML = '<i class="fa-solid fa-volume-xmark"></i> Silenced';
+                btn.innerHTML = '<i class="fa-solid fa-volume-xmark"></i> ' + t('silenced', 'Silenced');
                 btn.style.opacity = '0.75';
             }
         });
@@ -258,10 +264,10 @@
         const branch = order.branch_name ? ' (' + order.branch_name + ')' : '';
 
         banner.innerHTML =
-            '<span>🔔 <strong>NEW ORDER:</strong> ' + (order.order_number || ('#' + order.id)) + amount + branch + '</span>' +
-            '<a href="' + detailUrl + '" onclick="window.stopOrderAlertSound()" style="background:#fff;color:#059669;padding:6px 14px;border-radius:6px;text-decoration:none;font-size:0.85rem;font-weight:700;">View</a>' +
-            '<button onclick="window.stopOrderAlertSound(); window.location.href=\'' + ordersUrl + '\'" style="background:rgba(255,255,255,0.25);color:#fff;border:1px solid rgba(255,255,255,0.5);padding:6px 12px;border-radius:6px;cursor:pointer;font-size:0.85rem;font-weight:700;">Refresh List</button>' +
-            '<button class="btn-silence-alert" onclick="window.stopOrderAlertSound()" style="background:#dc2626;color:#fff;border:none;padding:6px 14px;border-radius:6px;cursor:pointer;font-size:0.85rem;font-weight:700;display:inline-flex;align-items:center;gap:6px;"><i class="fa-solid fa-volume-high"></i> Silence Sound (30s)</button>' +
+            '<span>🔔 <strong>' + t('new_order_label', 'NEW ORDER:') + '</strong> ' + (order.order_number || ('#' + order.id)) + amount + branch + '</span>' +
+            '<a href="' + detailUrl + '" onclick="window.stopOrderAlertSound()" style="background:#fff;color:#059669;padding:6px 14px;border-radius:6px;text-decoration:none;font-size:0.85rem;font-weight:700;">' + t('view', 'View') + '</a>' +
+            '<button onclick="window.stopOrderAlertSound(); window.location.href=\'' + ordersUrl + '\'" style="background:rgba(255,255,255,0.25);color:#fff;border:1px solid rgba(255,255,255,0.5);padding:6px 12px;border-radius:6px;cursor:pointer;font-size:0.85rem;font-weight:700;">' + t('refresh_list', 'Refresh List') + '</button>' +
+            '<button class="btn-silence-alert" onclick="window.stopOrderAlertSound()" style="background:#dc2626;color:#fff;border:none;padding:6px 14px;border-radius:6px;cursor:pointer;font-size:0.85rem;font-weight:700;display:inline-flex;align-items:center;gap:6px;"><i class="fa-solid fa-volume-high"></i> ' + t('silence_sound_30s', 'Silence Sound (30s)') + '</button>' +
             '<button onclick="window.stopOrderAlertSound(); document.getElementById(\'new-order-top-banner\').style.display=\'none\'" style="background:transparent;color:#fff;border:none;cursor:pointer;font-size:1.3rem;padding:0 8px;">&times;</button>';
         
         banner.style.display = 'flex';
@@ -305,13 +311,13 @@
         const base = isManager ? '/manager/' : '/admin/';
         const detailUrl = base + 'order_details.php?id=' + order.id;
         const branch = order.branch_name ? ' (' + order.branch_name + ')' : '';
-        const age = order.age_minutes ? order.age_minutes + ' min ago' : 'waiting';
+        const age = order.age_minutes ? order.age_minutes + ' ' + t('min_ago', 'min ago') : t('waiting', 'waiting');
 
         banner.innerHTML =
-            '<span>⚠️ <strong>REMINDER:</strong> Order ' + (order.order_number || ('#' + order.id)) + branch + ' is still <strong>New & Unaccepted</strong> (' + age + ')!</span>' +
-            '<a href="' + detailUrl + '" onclick="window.stopOrderAlertSound()" style="background:#fff;color:#d97706;padding:6px 14px;border-radius:6px;text-decoration:none;font-size:0.85rem;font-weight:700;">View & Accept</a>' +
-            '<button onclick="window.snoozeOrderReminder(' + order.id + ', \'' + (order.order_number || ('#' + order.id)) + '\')" style="background:rgba(255,255,255,0.25);color:#fff;border:1px solid rgba(255,255,255,0.6);padding:6px 12px;border-radius:6px;cursor:pointer;font-size:0.85rem;font-weight:700;">💤 Snooze 2m</button>' +
-            '<button class="btn-silence-alert" onclick="window.stopOrderAlertSound()" style="background:#b45309;color:#fff;border:none;padding:6px 14px;border-radius:6px;cursor:pointer;font-size:0.85rem;font-weight:700;display:inline-flex;align-items:center;gap:6px;"><i class="fa-solid fa-volume-high"></i> Silence Sound</button>' +
+            '<span>⚠️ <strong>' + t('reminder_label', 'REMINDER:') + '</strong> ' + t('order_word', 'Order') + ' ' + (order.order_number || ('#' + order.id)) + branch + ' ' + t('still_new_unaccepted', 'is still <strong>New & Unaccepted</strong>') + ' (' + age + ')!</span>' +
+            '<a href="' + detailUrl + '" onclick="window.stopOrderAlertSound()" style="background:#fff;color:#d97706;padding:6px 14px;border-radius:6px;text-decoration:none;font-size:0.85rem;font-weight:700;">' + t('view_and_accept', 'View & Accept') + '</a>' +
+            '<button onclick="window.snoozeOrderReminder(' + order.id + ', \'' + (order.order_number || ('#' + order.id)) + '\')" style="background:rgba(255,255,255,0.25);color:#fff;border:1px solid rgba(255,255,255,0.6);padding:6px 12px;border-radius:6px;cursor:pointer;font-size:0.85rem;font-weight:700;">' + t('snooze_2m', '💤 Snooze 2m') + '</button>' +
+            '<button class="btn-silence-alert" onclick="window.stopOrderAlertSound()" style="background:#b45309;color:#fff;border:none;padding:6px 14px;border-radius:6px;cursor:pointer;font-size:0.85rem;font-weight:700;display:inline-flex;align-items:center;gap:6px;"><i class="fa-solid fa-volume-high"></i> ' + t('silence_sound', 'Silence Sound') + '</button>' +
             '<button onclick="window.stopOrderAlertSound(); document.getElementById(\'pending-order-reminder-banner\').style.display=\'none\'" style="background:transparent;color:#fff;border:none;cursor:pointer;font-size:1.3rem;padding:0 8px;">&times;</button>';
         
         banner.style.display = 'flex';
@@ -330,7 +336,7 @@
             banner.style.display = 'none';
         }
 
-        showToast('💤 Reminder for ' + orderNumber + ' snoozed for 2 minutes.');
+        showToast(t('snoozed_toast', '💤 Reminder for :num snoozed for 2 minutes.').replace(':num', orderNumber));
         console.log('[OrderAlerts] Order ' + orderId + ' snoozed until ' + new Date(snoozeUntil).toLocaleTimeString());
     };
 
@@ -353,10 +359,10 @@
 
         if (window.Notification && Notification.permission === 'granted') {
             badge.style.background = '#10b981';
-            bell.setAttribute('title', 'Alerts active! Click to test 30s sound & desktop notification.');
+            bell.setAttribute('title', t('alerts_active_title', 'Alerts active! Click to test 30s sound & desktop notification.'));
         } else {
             badge.style.background = '#f59e0b';
-            bell.setAttribute('title', 'Click to allow notifications & 30s sound alerts');
+            bell.setAttribute('title', t('alerts_enable_title', 'Click to allow notifications & 30s sound alerts'));
         }
     }
 
@@ -374,10 +380,10 @@
                     updateBellUI();
                     if (perm === 'granted') {
                         startContinuousAlert(10); // 10s test ring
-                        showDesktopNotification('🔔 Alerts Enabled!', '30-second sound and desktop alerts are active for new orders & reminders.', null);
-                        showToast('Notifications & 30s sound alerts enabled!');
+                        showDesktopNotification(t('alerts_enabled_heading', '🔔 Alerts Enabled!'), t('alerts_enabled_body', '30-second sound and desktop alerts are active for new orders & reminders.'), null);
+                        showToast(t('alerts_enabled_toast', 'Notifications & 30s sound alerts enabled!'));
                     } else {
-                        showToast('Permission denied. Only in-page 30s sound alerts will play.');
+                        showToast(t('permission_denied_toast', 'Permission denied. Only in-page 30s sound alerts will play.'));
                     }
                 });
                 return;
@@ -386,11 +392,11 @@
             // Already granted — run test
             if (isAlertRinging) {
                 stopContinuousAlert();
-                showToast('Sound alert silenced.');
+                showToast(t('sound_silenced_toast', 'Sound alert silenced.'));
             } else {
                 startContinuousAlert(10); // 10s test ring
-                showDesktopNotification('🔔 Test Notification', '30-second sound and desktop alerts are working correctly.', null);
-                showToast('Test ringing! Click the bell again to stop.');
+                showDesktopNotification(t('test_heading', '🔔 Test Notification'), t('test_body', '30-second sound and desktop alerts are working correctly.'), null);
+                showToast(t('test_toast', 'Test ringing! Click the bell again to stop.'));
             }
         });
     }
@@ -405,7 +411,7 @@
             toast = document.createElement('div');
             toast.id = 'order-notify-toast';
             toast.style.cssText = [
-                'position:fixed', 'bottom:24px', 'right:24px',
+                'position:fixed', 'bottom:24px', IS_RTL ? 'left:24px' : 'right:24px',
                 'background:#1e293b', 'color:#fff',
                 'padding:12px 20px', 'border-radius:8px', 'font-size:0.9rem',
                 'box-shadow:0 10px 25px rgba(0,0,0,0.25)', 'z-index:999999',
@@ -444,11 +450,11 @@
         startContinuousAlert(30, false);
 
         // 2. Desktop notification
-        const title = '🔔 New Order ' + (order.order_number || ('#' + order.id));
+        const title = t('new_order_prefix', '🔔 New Order ') + (order.order_number || ('#' + order.id));
         const body  = [
-            order.branch_name   ? 'Branch: '   + order.branch_name   : null,
-            order.total_amount  ? 'Amount: SAR ' + parseFloat(order.total_amount).toFixed(2) : null,
-            order.customer_name ? 'Customer: ' + order.customer_name : null
+            order.branch_name   ? t('branch_prefix', 'Branch: ')   + order.branch_name   : null,
+            order.total_amount  ? t('amount_prefix', 'Amount: ') + 'SAR ' + parseFloat(order.total_amount).toFixed(2) : null,
+            order.customer_name ? t('customer_prefix', 'Customer: ') + order.customer_name : null
         ].filter(Boolean).join('\n');
 
         showDesktopNotification(title, body, order.id);
@@ -457,7 +463,7 @@
         showTopBanner(order);
 
         // 4. Toast
-        showToast('New Order: ' + (order.order_number || ('#' + order.id)));
+        showToast(t('new_order_prefix', 'New Order: ') + (order.order_number || ('#' + order.id)));
 
         pendingRefresh = true;
     }
@@ -501,16 +507,16 @@
             startContinuousAlert(30, true);
 
             // 2. Desktop notification
-            const title = '⚠️ REMINDER: Order ' + (order.order_number || ('#' + order.id)) + ' is still pending!';
-            const body = (order.branch_name ? 'Branch: ' + order.branch_name + '\n' : '') +
-                         'Waiting for ' + (order.age_minutes || 2) + ' minutes. Please accept and prepare!';
+            const title = t('reminder_title', '⚠️ REMINDER: Order :num is still pending!').replace(':num', (order.order_number || ('#' + order.id)));
+            const body = (order.branch_name ? t('branch_prefix', 'Branch: ') + order.branch_name + '\n' : '') +
+                         t('reminder_body_wait', 'Waiting for :min minutes. Please accept and prepare!').replace(':min', (order.age_minutes || 2));
             showDesktopNotification(title, body, order.id);
 
             // 3. Reminder Banner
             showReminderBanner(order);
 
             // 4. Toast
-            showToast('⚠️ Reminder: Order ' + (order.order_number || ('#' + order.id)) + ' still pending acceptance!');
+            showToast(t('reminder_toast', '⚠️ Reminder: Order :num still pending acceptance!').replace(':num', (order.order_number || ('#' + order.id))));
 
             break; // Ring for the oldest pending order
         }
@@ -533,8 +539,8 @@
                 'display:flex', 'align-items:center', 'justify-content:center', 'gap:15px'
             ].join(';');
             banner.innerHTML =
-                '<span>⚠️ Session expired. Order notifications are paused.</span>' +
-                '<a href="/login.php" style="background:#fff;color:#dc2626;padding:5px 14px;border-radius:6px;text-decoration:none;font-size:0.85rem;font-weight:700;">Sign Back In</a>';
+                '<span>' + t('session_expired', '⚠️ Session expired. Order notifications are paused.') + '</span>' +
+                '<a href="/login.php" style="background:#fff;color:#dc2626;padding:5px 14px;border-radius:6px;text-decoration:none;font-size:0.85rem;font-weight:700;">' + t('sign_back_in', 'Sign Back In') + '</a>';
             document.body.appendChild(banner);
         }
     }

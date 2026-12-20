@@ -14,18 +14,18 @@ $action = $_POST['action'] ?? '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!csrf_verify($_POST['csrf_token'] ?? null)) {
-        flash('error', 'Session expired. Please try again.');
+        flash('error', __('Session expired. Please try again.'));
     } else {
         if ($action === 'update_profile') {
             $name = trim($_POST['name'] ?? '');
             
             if ($name === '') {
-                flash('error', 'Name cannot be empty.');
+                flash('error', __('Name cannot be empty.'));
             } else {
                 $upd = $db->prepare("UPDATE users SET name = :name WHERE id = :id");
                 $upd->execute([':name' => $name, ':id' => $userId]);
                 $_SESSION['name'] = $name;
-                flash('success', 'Profile updated successfully.');
+                flash('success', __('Profile updated successfully.'));
             }
             
         } elseif ($action === 'change_password') {
@@ -39,15 +39,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $currentHash = $verifyStmt->fetchColumn();
             
             if (!password_verify($currentPassword, $currentHash)) {
-                flash('error', 'Current password is incorrect.');
+                flash('error', __('Current password is incorrect.'));
             } elseif (strlen($newPassword) < 8) {
-                flash('error', 'New password must be at least 8 characters.');
+                flash('error', __('New password must be at least 8 characters.'));
             } elseif ($newPassword !== $confirmPassword) {
-                flash('error', 'New passwords do not match.');
+                flash('error', __('New passwords do not match.'));
             } else {
                 $hash = password_hash($newPassword, PASSWORD_DEFAULT);
                 $db->prepare("UPDATE users SET password = :pwd WHERE id = :id")->execute([':pwd' => $hash, ':id' => $userId]);
-                flash('success', 'Password changed successfully.');
+                flash('success', __('Password changed successfully.'));
             }
         }
     }
@@ -63,8 +63,8 @@ require_once __DIR__ . '/includes/topbar.php';
 
 <div class="page-header">
     <div>
-        <h1 class="page-title">My Profile</h1>
-        <p class="page-subtitle">Manage your personal account details and password.</p>
+        <h1 class="page-title"><?= e(__('My Profile')) ?></h1>
+        <p class="page-subtitle"><?= e(__('Manage your personal account details and password.')) ?></p>
     </div>
 </div>
 
@@ -72,7 +72,7 @@ require_once __DIR__ . '/includes/topbar.php';
     <!-- Profile Info -->
     <div class="card">
         <div class="card-header">
-            <h2 class="card-title">Profile Information</h2>
+            <h2 class="card-title"><?= e(__('Profile Information')) ?></h2>
         </div>
         <div class="card-body">
             <form method="POST" action="profile.php">
@@ -80,17 +80,17 @@ require_once __DIR__ . '/includes/topbar.php';
                 <input type="hidden" name="action" value="update_profile">
                 
                 <div class="form-group">
-                    <label>Email Address</label>
+                    <label><?= e(__('Email Address')) ?></label>
                     <input type="email" value="<?= htmlspecialchars($user['email']) ?>" disabled class="form-control" style="background: var(--bg-main);">
-                    <small class="text-muted">Email cannot be changed.</small>
+                    <small class="text-muted"><?= e(__('Email cannot be changed.')) ?></small>
                 </div>
                 
                 <div class="form-group">
-                    <label for="name">Full Name</label>
+                    <label for="name"><?= e(__('Full Name')) ?></label>
                     <input type="text" id="name" name="name" value="<?= htmlspecialchars($user['name']) ?>" required class="form-control">
                 </div>
                 
-                <button type="submit" class="btn btn-primary">Save Changes</button>
+                <button type="submit" class="btn btn-primary"><?= e(__('Save Changes')) ?></button>
             </form>
         </div>
     </div>
@@ -98,7 +98,7 @@ require_once __DIR__ . '/includes/topbar.php';
     <!-- Change Password -->
     <div class="card">
         <div class="card-header">
-            <h2 class="card-title">Change Password</h2>
+            <h2 class="card-title"><?= e(__('Change Password')) ?></h2>
         </div>
         <div class="card-body">
             <form method="POST" action="profile.php">
@@ -106,21 +106,21 @@ require_once __DIR__ . '/includes/topbar.php';
                 <input type="hidden" name="action" value="change_password">
                 
                 <div class="form-group">
-                    <label for="current_password">Current Password</label>
+                    <label for="current_password"><?= e(__('Current Password')) ?></label>
                     <input type="password" id="current_password" name="current_password" required class="form-control">
                 </div>
                 
                 <div class="form-group">
-                    <label for="new_password">New Password</label>
+                    <label for="new_password"><?= e(__('New Password')) ?></label>
                     <input type="password" id="new_password" name="new_password" required minlength="8" class="form-control">
                 </div>
                 
                 <div class="form-group">
-                    <label for="confirm_password">Confirm New Password</label>
+                    <label for="confirm_password"><?= e(__('Confirm New Password')) ?></label>
                     <input type="password" id="confirm_password" name="confirm_password" required minlength="8" class="form-control">
                 </div>
                 
-                <button type="submit" class="btn btn-primary">Update Password</button>
+                <button type="submit" class="btn btn-primary"><?= e(__('Update Password')) ?></button>
             </form>
         </div>
     </div>

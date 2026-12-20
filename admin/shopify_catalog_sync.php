@@ -20,7 +20,7 @@ $stats = [
 ];
 
 if (!$shopify->isConfigured()) {
-    flash('error', 'Shopify API is not configured.');
+    flash('error', __('Shopify API is not configured.'));
     header('Location: inventory.php');
     exit;
 }
@@ -108,10 +108,10 @@ try {
     }
 
     ActivityLogger::log((int)$_SESSION['user_id'], 'shopify_catalog_synced', "Synced {$stats['fetched']} products from Shopify");
-    flash('success', "Catalog sync complete! Fetched {$stats['fetched']} products from Shopify.");
+    flash('success', __('Catalog sync complete! Fetched :count products from Shopify.', [':count' => $stats['fetched']]));
 
 } catch (Exception $e) {
-    flash('error', "Catalog sync failed: " . $e->getMessage());
+    flash('error', __('Catalog sync failed:') . ' ' . $e->getMessage());
 }
 
 header('Location: inventory.php');

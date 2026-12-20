@@ -22,7 +22,7 @@ $db = Database::getConnection();
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (!csrf_verify($_POST['csrf_token'] ?? null)) {
-        flash('error', 'Security token mismatch. Please try again.');
+        flash('error', __('Security token mismatch. Please try again.'));
         header('Location: settings.php');
         exit;
     }
@@ -39,7 +39,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         save_setting($db, 'leajlak_webhook_secret', $webhookSecret);
 
         ActivityLogger::log((int) $_SESSION['user_id'], 'settings_updated', 'Leajlak settings were updated (Mode: ' . $env . ').');
-        flash('success', 'Leajlak settings saved successfully.');
+        flash('success', __('Leajlak settings saved successfully.'));
         header('Location: settings.php?tab=leajlak');
         exit;
     }
@@ -54,17 +54,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // Handle Logo upload
         if (isset($_FILES['company_logo']) && $_FILES['company_logo']['error'] === UPLOAD_ERR_OK) {
             $result = _handleBrandingUpload('company_logo', $_FILES['company_logo'], $db);
-            if ($result !== true) flash('error', 'Logo: ' . $result);
+            if ($result !== true) flash('error', __('Logo:') . ' ' . $result);
         }
 
         // Handle Favicon upload
         if (isset($_FILES['company_favicon']) && $_FILES['company_favicon']['error'] === UPLOAD_ERR_OK) {
             $result = _handleBrandingUpload('company_favicon', $_FILES['company_favicon'], $db, ['ico','png','svg']);
-            if ($result !== true) flash('error', 'Favicon: ' . $result);
+            if ($result !== true) flash('error', __('Favicon:') . ' ' . $result);
         }
 
         ActivityLogger::log((int) $_SESSION['user_id'], 'settings_updated', 'Company information was updated.');
-        if (!get_flash('error')) flash('success', 'Company information saved successfully.');
+        if (!get_flash('error')) flash('success', __('Company information saved successfully.'));
 
     /* ── SYSTEM ── */
     } elseif ($tab === 'system') {
@@ -79,7 +79,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         save_setting($db, 'branch_auto_assign',$autoAssign);
 
         ActivityLogger::log((int) $_SESSION['user_id'], 'settings_updated', 'System settings were updated.');
-        flash('success', 'System settings saved successfully.');
+        flash('success', __('System settings saved successfully.'));
 
 
     /* ── CHANGE PASSWORD ── */
@@ -89,9 +89,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $confirmPwd = $_POST['confirm_password']  ?? '';
 
         if (strlen($newPwd) < 8) {
-            flash('error', 'New password must be at least 8 characters.');
+            flash('error', __('New password must be at least 8 characters.'));
         } elseif ($newPwd !== $confirmPwd) {
-            flash('error', 'New passwords do not match.');
+            flash('error', __('New passwords do not match.'));
         } else {
             // Verify current password
             $stmt = $db->prepare("SELECT password FROM users WHERE id = :id AND role = 'super_admin'");
@@ -99,7 +99,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $hash = $stmt->fetchColumn();
 
             if (!$hash || !password_verify($currentPwd, $hash)) {
-                flash('error', 'Current password is incorrect.');
+                flash('error', __('Current password is incorrect.'));
             } else {
                 $db->prepare("UPDATE users SET password = :pwd WHERE id = :id")
                    ->execute([
@@ -111,7 +111,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'password_changed',
                     'Super Admin changed their own password.'
                 );
-                flash('success', 'Password changed successfully.');
+                flash('success', __('Password changed successfully.'));
             }
         }
         // Keep user on password tab
@@ -137,15 +137,15 @@ function _handleBrandingUpload(
     $maxSize = 2 * 1024 * 1024; // 2 MB
 
     if (!in_array($ext, $allowedExts, true)) {
-        return "Invalid file type. Allowed: " . implode(', ', $allowedExts) . ".";
+        return __('Invalid file type. Allowed: :exts.', [':exts' => implode(', ', $allowedExts)]);
     }
     if ($file['size'] > $maxSize) {
-        return "File too large. Maximum size is 2 MB.";
+        return __('File too large. Maximum size is 2 MB.');
     }
 
     $uploadDir = __DIR__ . '/../assets/uploads/branding/';
     if (!is_dir($uploadDir) && !mkdir($uploadDir, 0755, true)) {
-        return "Could not create upload directory.";
+        return __('Could not create upload directory.');
     }
 
     // Delete old file if exists
@@ -157,7 +157,7 @@ function _handleBrandingUpload(
 
     $filename = $settingKey . '_' . time() . '.' . $ext;
     if (!move_uploaded_file($file['tmp_name'], $uploadDir . $filename)) {
-        return "Failed to save the file. Check server permissions.";
+        return __('Failed to save the file. Check server permissions.');
     }
 
     save_setting($db, $settingKey, 'uploads/branding/' . $filename);
@@ -188,7 +188,7 @@ $activeTab = in_array($_GET['tab'] ?? '', ['company','system','leajlak','passwor
 
 $flashSuccess = get_flash('success');
 $flashError   = get_flash('error');
-$pageTitle    = 'Settings';
+$pageTitle    = __('Settings');
 
 require_once __DIR__ . '/includes/header.php';
 require_once __DIR__ . '/includes/sidebar.php';
@@ -196,7 +196,7 @@ require_once __DIR__ . '/includes/topbar.php';
 
 // Available PHP timezones (abbreviated list of common ones)
 $timezones = [
-    'Asia/Riyadh'        => 'Asia/Riyadh (AST, UTC+3) — Jeddah / Saudi Arabia',
+    'Asia/Riyadh'        => __('Asia/Riyadh (AST, UTC+3) — Jeddah / Saudi Arabia'),
     'Asia/Dubai'         => 'Asia/Dubai (GST, UTC+4)',
     'Asia/Kolkata'       => 'Asia/Kolkata (IST, UTC+5:30)',
     'Asia/Singapore'     => 'Asia/Singapore (SGT, UTC+8)',
@@ -214,8 +214,8 @@ $timezones = [
 
 <div class="page-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
     <div>
-        <h1 class="page-title">System Settings <span style="font-size:12px; font-weight:600; background:#fef3c7; color:#b45309; padding:3px 10px; border-radius:12px; vertical-align:middle; margin-left:8px; border:1px solid #fde68a;">Developer Only</span></h1>
-        <p class="page-subtitle">Configure global platform settings, branding, and integrations.</p>
+        <h1 class="page-title"><?= e(__('System Settings')) ?> <span style="font-size:12px; font-weight:600; background:#fef3c7; color:#b45309; padding:3px 10px; border-radius:12px; vertical-align:middle; margin-inline-start:8px; border:1px solid #fde68a;"><?= e(__('Developer Only')) ?></span></h1>
+        <p class="page-subtitle"><?= e(__('Configure global platform settings, branding, and integrations.')) ?></p>
     </div>
 </div>
 
@@ -240,23 +240,23 @@ $timezones = [
             <button class="tab-btn <?= $activeTab === 'company'  ? 'active' : '' ?>"
                     onclick="switchTab('company')"  id="tab-company"
                     role="tab" aria-selected="<?= $activeTab === 'company' ? 'true' : 'false' ?>">
-                <i class="fa-solid fa-building"></i> Company &amp; Branding
+                <i class="fa-solid fa-building"></i> <?= e(__('Company & Branding')) ?>
             </button>
             <button class="tab-btn <?= $activeTab === 'system'   ? 'active' : '' ?>"
                     onclick="switchTab('system')"   id="tab-system"
                     role="tab" aria-selected="<?= $activeTab === 'system' ? 'true' : 'false' ?>">
-                <i class="fa-solid fa-sliders"></i> System
+                <i class="fa-solid fa-sliders"></i> <?= e(__('System')) ?>
             </button>
 
             <button class="tab-btn <?= $activeTab === 'leajlak' ? 'active' : '' ?>"
                     onclick="switchTab('leajlak')"  id="tab-leajlak"
                     role="tab" aria-selected="<?= $activeTab === 'leajlak' ? 'true' : 'false' ?>">
-                <i class="fa-solid fa-truck-fast"></i> Leajlak Delivery
+                <i class="fa-solid fa-truck-fast"></i> <?= e(__('Leajlak Delivery')) ?>
             </button>
             <button class="tab-btn <?= $activeTab === 'password' ? 'active' : '' ?>"
                     onclick="switchTab('password')" id="tab-password"
                     role="tab" aria-selected="<?= $activeTab === 'password' ? 'true' : 'false' ?>">
-                <i class="fa-solid fa-lock"></i> Change Password
+                <i class="fa-solid fa-lock"></i> <?= e(__('Change Password')) ?>
             </button>
         </div>
     </div>
@@ -271,39 +271,39 @@ $timezones = [
                 <input type="hidden" name="csrf_token" value="<?= csrf_token() ?>">
                 <input type="hidden" name="tab" value="company">
 
-                <div class="section-title">Company Information</div>
+                <div class="section-title"><?= e(__('Company Information')) ?></div>
                 <div class="form-grid" style="margin-bottom:28px;">
                     <div class="form-group">
-                        <label for="company_name">Company Name</label>
+                        <label for="company_name"><?= e(__('Company Name')) ?></label>
                         <input type="text" name="company_name" id="company_name"
                                class="form-control" value="<?= e($s['company_name']) ?>">
                     </div>
                     <div class="form-group">
-                        <label for="company_email">Company Email</label>
+                        <label for="company_email"><?= e(__('Company Email')) ?></label>
                         <input type="email" name="company_email" id="company_email"
                                class="form-control" value="<?= e($s['company_email']) ?>">
                     </div>
                     <div class="form-group">
-                        <label for="company_phone">Phone Number</label>
+                        <label for="company_phone"><?= e(__('Phone Number')) ?></label>
                         <input type="text" name="company_phone" id="company_phone"
                                class="form-control" value="<?= e($s['company_phone']) ?>">
                     </div>
                     <div class="form-group">
-                        <label for="company_address">Address</label>
+                        <label for="company_address"><?= e(__('Address')) ?></label>
                         <textarea name="company_address" id="company_address"
                                   class="form-control" rows="2"><?= e($s['company_address']) ?></textarea>
                     </div>
                 </div>
 
-                <div class="section-title">Branding</div>
+                <div class="section-title"><?= e(__('Branding')) ?></div>
                 <div class="form-grid">
                     <!-- Logo -->
                     <div class="form-group">
-                        <label for="company_logo">Company Logo</label>
+                        <label for="company_logo"><?= e(__('Company Logo')) ?></label>
                         <?php if ($s['company_logo']): ?>
                         <div style="margin-bottom:10px;">
                             <img src="../assets/<?= e($s['company_logo']) ?>"
-                                 alt="Current Logo"
+                                 alt="<?= e(__('Current Logo')) ?>"
                                  class="upload-preview"
                                  id="logo-preview">
                         </div>
@@ -317,16 +317,16 @@ $timezones = [
                         <input type="file" name="company_logo" id="company_logo"
                                accept="image/*" class="form-control"
                                onchange="previewImage(this,'logo-preview')">
-                        <p class="upload-hint">JPG, PNG, SVG, WebP. Max 2 MB. Recommended: 300×100 px.</p>
+                        <p class="upload-hint"><?= e(__('JPG, PNG, SVG, WebP. Max 2 MB. Recommended: 300×100 px.')) ?></p>
                     </div>
 
                     <!-- Favicon -->
                     <div class="form-group">
-                        <label for="company_favicon">Favicon</label>
+                        <label for="company_favicon"><?= e(__('Favicon')) ?></label>
                         <?php if ($s['company_favicon']): ?>
                         <div style="margin-bottom:10px;">
                             <img src="../assets/<?= e($s['company_favicon']) ?>"
-                                 alt="Current Favicon"
+                                 alt="<?= e(__('Current Favicon')) ?>"
                                  class="upload-preview favicon-preview"
                                  id="favicon-preview">
                         </div>
@@ -341,13 +341,13 @@ $timezones = [
                                accept="image/png,image/svg+xml,.ico"
                                class="form-control"
                                onchange="previewImage(this,'favicon-preview')">
-                        <p class="upload-hint">PNG, ICO, SVG. Max 2 MB. Recommended: 32×32 px.</p>
+                        <p class="upload-hint"><?= e(__('PNG, ICO, SVG. Max 2 MB. Recommended: 32×32 px.')) ?></p>
                     </div>
                 </div>
 
-                <div style="margin-top:24px;text-align:right;">
+                <div style="margin-top:24px;text-align:end;">
                     <button type="submit" class="btn btn-primary" id="btn-save-company">
-                        <i class="fa-solid fa-floppy-disk"></i> Save Company &amp; Branding
+                        <i class="fa-solid fa-floppy-disk"></i> <?= e(__('Save Company & Branding')) ?>
                     </button>
                 </div>
             </form>
@@ -361,16 +361,16 @@ $timezones = [
                 <input type="hidden" name="csrf_token" value="<?= csrf_token() ?>">
                 <input type="hidden" name="tab" value="system">
 
-                <div class="section-title">Display &amp; Locale</div>
+                <div class="section-title"><?= e(__('Display & Locale')) ?></div>
                 <div class="form-grid" style="margin-bottom:28px;">
                     <div class="form-group">
-                        <label for="currency_symbol">Currency Symbol</label>
+                        <label for="currency_symbol"><?= e(__('Currency Symbol')) ?></label>
                         <input type="text" name="currency_symbol" id="currency_symbol"
                                class="form-control" value="<?= e($s['currency_symbol']) ?>" maxlength="5">
-                        <span class="upload-hint">e.g. SAR, ر.س, $, €</span>
+                        <span class="upload-hint"><?= e(__('e.g. SAR, ر.س, $, €')) ?></span>
                     </div>
                     <div class="form-group">
-                        <label for="timezone">Timezone</label>
+                        <label for="timezone"><?= e(__('Timezone')) ?></label>
                         <select name="timezone" id="timezone" class="form-control">
                             <?php foreach ($timezones as $tz => $label): ?>
                             <option value="<?= e($tz) ?>" <?= $s['timezone'] === $tz ? 'selected' : '' ?>>
@@ -380,32 +380,31 @@ $timezones = [
                         </select>
                     </div>
                     <div class="form-group">
-                        <label for="orders_per_page">Orders Per Page</label>
+                        <label for="orders_per_page"><?= e(__('Orders Per Page')) ?></label>
                         <input type="number" name="orders_per_page" id="orders_per_page"
                                class="form-control" value="<?= e($s['orders_per_page']) ?>" min="5" max="100">
-                        <span class="upload-hint">Between 5 and 100.</span>
+                        <span class="upload-hint"><?= e(__('Between 5 and 100.')) ?></span>
                     </div>
                 </div>
 
-                <div class="section-title">Branch Allocation</div>
+                <div class="section-title"><?= e(__('Branch Allocation')) ?></div>
                 <div style="display:flex;align-items:center;gap:14px;padding:16px 0;">
                     <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;">
                         <input type="checkbox" name="branch_auto_assign" id="branch_auto_assign"
                                value="1" <?= $s['branch_auto_assign'] === '1' ? 'checked' : '' ?>
                                style="width:18px;height:18px;cursor:pointer;">
                         <span>
-                            <strong>Enable Auto Branch Assignment</strong><br>
+                            <strong><?= e(__('Enable Auto Branch Assignment')) ?></strong><br>
                             <span class="text-muted" style="font-size:13px;">
-                                Automatically assign new orders to the nearest available active branch.
-                                (Requires Shopify integration.)
+                                <?= e(__('Automatically assign new orders to the nearest available active branch. (Requires Shopify integration.)')) ?>
                             </span>
                         </span>
                     </label>
                 </div>
 
-                <div style="margin-top:24px;text-align:right;">
+                <div style="margin-top:24px;text-align:end;">
                     <button type="submit" class="btn btn-primary" id="btn-save-system">
-                        <i class="fa-solid fa-floppy-disk"></i> Save System Settings
+                        <i class="fa-solid fa-floppy-disk"></i> <?= e(__('Save System Settings')) ?>
                     </button>
                 </div>
             </form>
@@ -424,40 +423,40 @@ $timezones = [
                 <input type="hidden" name="csrf_token" value="<?= csrf_token() ?>">
                 <input type="hidden" name="tab" value="leajlak">
 
-                <div class="section-title">Leajlak Delivery Integration</div>
+                <div class="section-title"><?= e(__('Leajlak Delivery Integration')) ?></div>
 
                 <div style="max-width: 600px;">
                     <div class="form-group" style="margin-bottom: 20px;">
-                        <label for="leajlak_environment" style="font-weight: 600;">Environment Mode <span class="required">*</span></label>
+                        <label for="leajlak_environment" style="font-weight: 600;"><?= e(__('Environment Mode')) ?> <span class="required">*</span></label>
                         <select name="leajlak_environment" id="leajlak_environment" class="form-control" style="font-size: 14px; padding: 10px 12px;">
                             <?php $currEnv = get_setting($db, 'leajlak_environment', 'production'); ?>
-                            <option value="production" <?= $currEnv === 'production' ? 'selected' : '' ?>>Production (app.leajlak.com)</option>
-                            <option value="staging" <?= $currEnv === 'staging' ? 'selected' : '' ?>>Staging (staging.4ulogistic.com)</option>
+                            <option value="production" <?= $currEnv === 'production' ? 'selected' : '' ?>><?= e(__('Production (app.leajlak.com)')) ?></option>
+                            <option value="staging" <?= $currEnv === 'staging' ? 'selected' : '' ?>><?= e(__('Staging (staging.4ulogistic.com)')) ?></option>
                         </select>
                         <span class="text-muted" style="font-size: 13px; display: block; margin-top: 5px;">
-                            Switch between Staging (sandbox/testing) and Production (real deliveries).
+                            <?= e(__('Switch between Staging (sandbox/testing) and Production (real deliveries).')) ?>
                         </span>
                     </div>
 
                     <div class="form-group" style="margin-bottom: 24px;">
-                        <label for="leajlak_api_token" style="font-weight: 600;">API Bearer Token <span class="required">*</span></label>
-                        <textarea name="leajlak_api_token" id="leajlak_api_token" class="form-control" rows="5" style="font-family: monospace; font-size: 13px;" placeholder="Paste your Bearer token here..." required><?= e(get_setting($db, 'leajlak_api_token', '')) ?></textarea>
+                        <label for="leajlak_api_token" style="font-weight: 600;"><?= e(__('API Bearer Token')) ?> <span class="required">*</span></label>
+                        <textarea name="leajlak_api_token" id="leajlak_api_token" class="form-control" rows="5" style="font-family: monospace; font-size: 13px;" placeholder="<?= e(__('Paste your Bearer token here...')) ?>" required><?= e(get_setting($db, 'leajlak_api_token', '')) ?></textarea>
                         <span class="text-muted" style="font-size: 13px; display: block; margin-top: 5px;">
-                            Get this token from the <strong>Config Access &rarr; Api Key</strong> section of your Leajlak dashboard.
+                            <?= __('Get this token from the :path section of your Leajlak dashboard.', [':path' => '<strong>Config Access &rarr; Api Key</strong>']) ?>
                         </span>
                     </div>
 
                     <div class="form-group" style="margin-bottom: 24px;">
-                        <label for="leajlak_webhook_secret" style="font-weight: 600;">Webhook Authorization Secret</label>
-                        <input type="password" name="leajlak_webhook_secret" id="leajlak_webhook_secret" class="form-control" style="font-family: monospace; font-size: 13px;" value="<?= e(get_setting($db, 'leajlak_webhook_secret', '')) ?>" placeholder="Enter webhook secret sent in Authorization header">
+                        <label for="leajlak_webhook_secret" style="font-weight: 600;"><?= e(__('Webhook Authorization Secret')) ?></label>
+                        <input type="password" name="leajlak_webhook_secret" id="leajlak_webhook_secret" class="form-control" style="font-family: monospace; font-size: 13px;" value="<?= e(get_setting($db, 'leajlak_webhook_secret', '')) ?>" placeholder="<?= e(__('Enter webhook secret sent in Authorization header')) ?>">
                         <span class="text-muted" style="font-size: 13px; display: block; margin-top: 5px;">
-                            Must match the Authorization header configured in Leajlak webhook settings.
+                            <?= e(__('Must match the Authorization header configured in Leajlak webhook settings.')) ?>
                         </span>
                     </div>
 
-                    <div style="margin-top: 24px; text-align: right;">
+                    <div style="margin-top: 24px; text-align: end;">
                         <button type="submit" class="btn btn-primary">
-                            <i class="fa-solid fa-floppy-disk"></i> Save Leajlak Settings
+                            <i class="fa-solid fa-floppy-disk"></i> <?= e(__('Save Leajlak Settings')) ?>
                         </button>
                     </div>
                 </div>
@@ -469,32 +468,32 @@ $timezones = [
                 <input type="hidden" name="csrf_token" value="<?= csrf_token() ?>">
                 <input type="hidden" name="tab" value="password">
 
-                <div class="section-title">Super Admin Password</div>
+                <div class="section-title"><?= e(__('Super Admin Password')) ?></div>
 
                 <div style="max-width:460px;">
                     <div class="form-group" style="margin-bottom:18px;">
-                        <label for="current_password">Current Password <span class="required">*</span></label>
+                        <label for="current_password"><?= e(__('Current Password')) ?> <span class="required">*</span></label>
                         <input type="password" name="current_password" id="current_password"
                                class="form-control" required autocomplete="current-password">
                     </div>
                     <div class="form-group" style="margin-bottom:18px;">
-                        <label for="new_password_settings">New Password <span class="required">*</span></label>
+                        <label for="new_password_settings"><?= e(__('New Password')) ?> <span class="required">*</span></label>
                         <input type="password" name="new_password" id="new_password_settings"
                                class="form-control" required minlength="8"
-                               placeholder="Min. 8 characters" autocomplete="new-password">
+                               placeholder="<?= e(__('Min. 8 characters')) ?>" autocomplete="new-password">
                     </div>
                     <div class="form-group" style="margin-bottom:24px;">
-                        <label for="confirm_password_settings">Confirm New Password <span class="required">*</span></label>
+                        <label for="confirm_password_settings"><?= e(__('Confirm New Password')) ?> <span class="required">*</span></label>
                         <input type="password" name="confirm_password" id="confirm_password_settings"
                                class="form-control" required minlength="8"
-                               placeholder="Repeat the new password" autocomplete="new-password">
+                               placeholder="<?= e(__('Repeat the new password')) ?>" autocomplete="new-password">
                     </div>
                     <div class="alert alert-warning" style="margin-bottom:20px;">
                         <i class="fa-solid fa-triangle-exclamation"></i>
-                        After changing your password you will remain logged in. Use the new password on your next login.
+                        <?= e(__('After changing your password you will remain logged in. Use the new password on your next login.')) ?>
                     </div>
                     <button type="submit" class="btn btn-warning" id="btn-change-password">
-                        <i class="fa-solid fa-key"></i> Change Password
+                        <i class="fa-solid fa-key"></i> <?= e(__('Change Password')) ?>
                     </button>
                 </div>
             </form>
@@ -536,7 +535,7 @@ function previewImage(input, previewId) {
                                  document.getElementById(previewId);
             const newImg = document.createElement('img');
             newImg.id        = previewId;
-            newImg.alt       = 'Preview';
+            newImg.alt       = <?= json_encode(__('Preview'), JSON_UNESCAPED_UNICODE) ?>;
             newImg.className = placeholder ? placeholder.className : 'upload-preview';
             placeholder?.replaceWith(newImg);
             img = newImg;
@@ -552,7 +551,7 @@ document.getElementById('form-password')?.addEventListener('submit', function(e)
     const cp = document.getElementById('confirm_password_settings').value;
     if (np !== cp) {
         e.preventDefault();
-        alert('New passwords do not match. Please check and try again.');
+        alert(<?= json_encode(__('New passwords do not match. Please check and try again.'), JSON_UNESCAPED_UNICODE) ?>);
     }
 });
 

@@ -7,7 +7,7 @@
     </main> <!-- End Content -->
 
     <footer class="footer">
-        &copy; <?= date('Y') ?> <?= htmlspecialchars(APP_NAME) ?> &mdash; Super Admin Portal. All rights reserved.
+        &copy; <?= date('Y') ?> <?= htmlspecialchars(__(APP_NAME)) ?> &mdash; <?= e(__('Super Admin Portal. All rights reserved.')) ?>
     </footer>
     </div> <!-- End Main Wrapper -->
 </div> <!-- End Admin Layout -->

@@ -11,13 +11,13 @@ $db = Database::getConnection();
 $branchId = (int) $_SESSION['branch_id'];
 
 if (!$branchId) {
-    die('<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><title>Access Denied</title><style>body{font-family:system-ui,-apple-system,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;background:#f5f7fa;text-align:center;} .box{background:#fff;padding:40px;border-radius:12px;box-shadow:0 10px 25px rgba(0,0,0,0.05);max-width:400px;width:90%;} h2{margin-top:0;color:#1e293b;} p{color:#475569;margin-bottom:24px;line-height:1.5;} .btn{display:inline-block;background:#4f46e5;color:#fff;text-decoration:none;padding:12px 24px;border-radius:6px;font-weight:600;transition:0.2s;} .btn:hover{background:#4338ca;}</style></head><body><div class="box"><h2>Access Denied</h2><p>Error: No branch has been assigned to your manager account yet.<br><br>Please contact the Super Admin to assign you to a branch.</p><a href="logout.php" class="btn">Log Out & Return</a></div></body></html>');
+    die('<!DOCTYPE html><html dir="' . lang_dir() . '" lang="' . current_lang() . '"><head><meta name="viewport" content="width=device-width, initial-scale=1"><title>' . e(__('Access Denied')) . '</title><style>body{font-family:system-ui,-apple-system,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;background:#f5f7fa;text-align:center;} .box{background:#fff;padding:40px;border-radius:12px;box-shadow:0 10px 25px rgba(0,0,0,0.05);max-width:400px;width:90%;} h2{margin-top:0;color:#1e293b;} p{color:#475569;margin-bottom:24px;line-height:1.5;} .btn{display:inline-block;background:#4f46e5;color:#fff;text-decoration:none;padding:12px 24px;border-radius:6px;font-weight:600;transition:0.2s;} .btn:hover{background:#4338ca;}</style></head><body><div class="box"><h2>' . e(__('Access Denied')) . '</h2><p>' . e(__('Error: No branch has been assigned to your manager account yet.')) . '<br><br>' . e(__('Please contact the Super Admin to assign you to a branch.')) . '</p><a href="logout.php" class="btn">' . e(__('Log Out & Return')) . '</a></div></body></html>');
 }
 
 // --- POST HANDLER: Update Order Status ---
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'update_status') {
     if (!csrf_verify($_POST['csrf_token'] ?? null)) {
-        flash('error', 'Security token mismatch.');
+        flash('error', __('Security token mismatch.'));
         header('Location: order_details.php?id=' . (int)($_POST['order_id'] ?? 0));
         exit;
     }
@@ -131,11 +131,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             }
             
             if (!empty($leajlakCancelWarning)) {
-                flash('warning', 'Order #' . e($orderCheck['order_number']) . ' marked Cancelled locally, but Leajlak Cancel reported: ' . e($leajlakCancelWarning));
+                flash('warning', __('Order #:num marked Cancelled locally, but Leajlak Cancel reported: :error', [':num' => e($orderCheck['order_number']), ':error' => e($leajlakCancelWarning)]));
             } elseif (!$leajlakSuccess) {
-                flash('warning', 'Order #' . e($orderCheck['order_number']) . ' updated, but Leajlak Dispatch FAILED: ' . e($leajlakError));
+                flash('warning', __('Order #:num updated, but Leajlak Dispatch FAILED: :error', [':num' => e($orderCheck['order_number']), ':error' => e($leajlakError)]));
             } else {
-                flash('success', 'Order #' . e($orderCheck['order_number']) . ' updated and synced to Shopify.');
+                flash('success', __('Order #:num updated and synced to Shopify.', [':num' => e($orderCheck['order_number'])]));
             }
         }
     }
@@ -147,7 +147,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'update_payment_status') {
     $updateOrderId = (int)($_POST['order_id'] ?? 0);
     if (!csrf_verify($_POST['csrf_token'] ?? null)) {
-        flash('error', 'Security token mismatch.');
+        flash('error', __('Security token mismatch.'));
         header('Location: order_details.php?id=' . $updateOrderId);
         exit;
     }
@@ -177,7 +177,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                 } catch (Exception $e) {}
             }
 
-            flash('success', "Order #{$orderCheck['order_number']} payment status updated to " . ucfirst(str_replace('_', ' ', $newPaymentStatus)) . ".");
+            flash('success', __('Order #:num payment status updated to :status.', [':num' => $orderCheck['order_number'], ':status' => is_rtl() ? translate_status($newPaymentStatus) : ucfirst(str_replace('_', ' ', $newPaymentStatus))]));
         }
     }
     header('Location: order_details.php?id=' . $updateOrderId);
@@ -192,7 +192,7 @@ try {
 $orderId = (int) ($_GET['id'] ?? 0);
 
 if (!$orderId) {
-    flash('error', 'Invalid order ID.');
+    flash('error', __('Invalid order ID.'));
     header('Location: orders.php');
     exit;
 }
@@ -220,7 +220,7 @@ if (isset($_GET['ajax_status'])) {
 }
 
 if (!$order) {
-    flash('error', 'Order not found or access denied.');
+    flash('error', __('Order not found or access denied.'));
     header('Location: orders.php');
     exit;
 }
@@ -234,7 +234,7 @@ $items = $itemStmt->fetchAll();
 $inventoryService = new InventoryService($db);
 $stockStatus = $inventoryService->checkOrderStockStatus($orderId, $branchId);
 
-$pageTitle = 'Order Details #' . $order['order_number'];
+$pageTitle = __('Order Details') . ' #' . $order['order_number'];
 require_once __DIR__ . '/includes/header.php';
 require_once __DIR__ . '/includes/sidebar.php';
 require_once __DIR__ . '/includes/topbar.php';
@@ -248,34 +248,34 @@ function statusBadge($s) {
         'Cancelled', 'Returned' => 'inactive',
         default => 'pending'
     };
-    return "<span class=\"status $class\">" . e($s) . "</span>";
+    return "<span class=\"status $class\">" . e(translate_status($s)) . "</span>";
 }
 ?>
 
 <div class="page-header" style="display: flex; justify-content: space-between; align-items: center;">
     <div>
-        <h1 class="page-title">Order <?= e($order['order_number']) ?></h1>
+        <h1 class="page-title"><?= e(__('Order')) ?> <?= e($order['order_number']) ?></h1>
         <p class="page-subtitle"><?= date('F j, Y, g:i a', strtotime($order['created_at'])) ?></p>
     </div>
     <div>
-        <a href="orders.php" class="btn btn-outline"><i class="fa-solid fa-arrow-left"></i> Back to Orders</a>
+        <a href="orders.php" class="btn btn-outline"><i class="fa-solid fa-arrow-<?= is_rtl() ? 'right' : 'left' ?>"></i> <?= e(__('Back to Orders')) ?></a>
     </div>
 </div>
 
 <?php if (!$stockStatus['all_in_stock']): ?>
-<div style="background:#fffbeb; border:1px solid #fef3c7; border-left:4px solid #f59e0b; border-radius:8px; padding:14px 18px; margin-bottom:24px; color:#92400e; display:flex; align-items:flex-start; gap:14px;">
+<div style="background:#fffbeb; border:1px solid #fef3c7; border-inline-start:4px solid #f59e0b; border-radius:8px; padding:14px 18px; margin-bottom:24px; color:#92400e; display:flex; align-items:flex-start; gap:14px;">
     <i class="fa-solid fa-triangle-exclamation" style="font-size:1.4rem; color:#f59e0b; margin-top:2px;"></i>
     <div>
-        <strong style="font-size:1rem; display:block; margin-bottom:4px;">Stock Warning: Items Out of Stock at Your Branch</strong>
-        <p style="margin:0 0 6px 0; font-size:0.9rem;">The following item(s) in this order have insufficient stock at your branch:</p>
-        <ul style="margin:0 0 8px 18px; padding:0; font-size:0.88rem;">
+        <strong style="font-size:1rem; display:block; margin-bottom:4px;"><?= e(__('Stock Warning: Items Out of Stock at Your Branch')) ?></strong>
+        <p style="margin:0 0 6px 0; font-size:0.9rem;"><?= e(__('The following item(s) in this order have insufficient stock at your branch:')) ?></p>
+        <ul style="margin:0 0 8px 0; margin-inline-start:18px; padding:0; font-size:0.88rem;">
             <?php foreach ($stockStatus['out_of_stock_items'] as $oos): ?>
-                <li><strong><?= htmlspecialchars($oos['item_name']) ?></strong> (Ordered: <?= $oos['required'] ?>, Available at your branch: <?= $oos['available'] ?>)</li>
+                <li><strong><?= htmlspecialchars($oos['item_name']) ?></strong> (<?= e(__('Ordered: :ordered, Available at your branch: :available', [':ordered' => $oos['required'], ':available' => $oos['available']])) ?>)</li>
             <?php endforeach; ?>
         </ul>
         <?php if (!empty($stockStatus['suggested_branch'])): ?>
             <div style="background:#fef3c7; padding:6px 10px; border-radius:6px; font-size:0.85rem; display:inline-block;">
-                <i class="fa-solid fa-store"></i> Suggested Alternative: <strong><?= htmlspecialchars($stockStatus['suggested_branch']['branch_name']) ?></strong> has stock (<?= $stockStatus['suggested_branch']['available_quantity'] ?> available). Phone: <?= htmlspecialchars($stockStatus['suggested_branch']['phone'] ?? 'N/A') ?>
+                <i class="fa-solid fa-store"></i> <?= __('Suggested Alternative: :branch has stock (:qty available). Phone: :phone', [':branch' => '<strong>' . htmlspecialchars($stockStatus['suggested_branch']['branch_name']) . '</strong>', ':qty' => $stockStatus['suggested_branch']['available_quantity'], ':phone' => htmlspecialchars($stockStatus['suggested_branch']['phone'] ?? __('N/A'))]) ?>
             </div>
         <?php endif; ?>
     </div>
@@ -287,41 +287,41 @@ function statusBadge($s) {
     <!-- Customer Details Card -->
     <div class="card">
         <div class="card-header">
-            <h2 class="card-title"><i class="fa-regular fa-user" style="margin-right: 8px;"></i> Customer Details</h2>
+            <h2 class="card-title"><i class="fa-regular fa-user" style="margin-inline-end: 8px;"></i> <?= e(__('Customer Details')) ?></h2>
         </div>
         <div class="card-body">
-            <p style="margin-bottom: 8px;"><strong>Name:</strong> <?= e($order['customer_name'] ?: 'N/A') ?></p>
+            <p style="margin-bottom: 8px;"><strong><?= e(__('Name:')) ?></strong> <?= e($order['customer_name'] ?: __('N/A')) ?></p>
             <p style="margin-bottom: 8px;">
-                <strong>Email:</strong> 
+                <strong><?= e(__('Email:')) ?></strong> 
                 <?php if ($order['customer_email']): ?>
                     <a href="mailto:<?= e($order['customer_email']) ?>"><?= e($order['customer_email']) ?></a>
                 <?php else: ?>
-                    <span class="text-muted">Not provided</span>
+                    <span class="text-muted"><?= e(__('Not provided')) ?></span>
                 <?php endif; ?>
             </p>
             <p style="margin-bottom: 8px;">
-                <strong>Phone:</strong> 
+                <strong><?= e(__('Phone:')) ?></strong> 
                 <?php if ($order['customer_phone']): ?>
                     <a href="tel:<?= e($order['customer_phone']) ?>"><?= e($order['customer_phone']) ?></a>
                 <?php else: ?>
-                    <span class="text-muted">Not provided</span>
+                    <span class="text-muted"><?= e(__('Not provided')) ?></span>
                 <?php endif; ?>
             </p>
             <div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border-color);">
-                <strong style="display: block; margin-bottom: 8px;">Delivery Address:</strong>
+                <strong style="display: block; margin-bottom: 8px;"><?= e(__('Delivery Address:')) ?></strong>
                 <div style="line-height: 1.6; color: var(--text-color);">
                     <?php
                         $addrStr = $order['delivery_address'];
                         $addrObj = json_decode($addrStr, true);
                         if (is_array($addrObj)) {
-                            if (!empty($addrObj['address1'])) echo "<strong>Address:</strong> " . e($addrObj['address1']) . "<br>";
-                            if (!empty($addrObj['address2'])) echo "<strong>Apartment/Suite:</strong> " . e($addrObj['address2']) . "<br>";
-                            if (!empty($addrObj['city'])) echo "<strong>City:</strong> " . e($addrObj['city']) . "<br>";
-                            if (!empty($addrObj['province'])) echo "<strong>Province:</strong> " . e($addrObj['province']) . "<br>";
-                            if (!empty($addrObj['zip'])) echo "<strong>Postal Code:</strong> " . e($addrObj['zip']) . "<br>";
-                            if (!empty($addrObj['country'])) echo "<strong>Country:</strong> " . e($addrObj['country']) . "<br>";
+                            if (!empty($addrObj['address1'])) echo "<strong>" . e(__('Address:')) . "</strong> " . e($addrObj['address1']) . "<br>";
+                            if (!empty($addrObj['address2'])) echo "<strong>" . e(__('Apartment/Suite:')) . "</strong> " . e($addrObj['address2']) . "<br>";
+                            if (!empty($addrObj['city'])) echo "<strong>" . e(__('City:')) . "</strong> " . e($addrObj['city']) . "<br>";
+                            if (!empty($addrObj['province'])) echo "<strong>" . e(__('Province:')) . "</strong> " . e($addrObj['province']) . "<br>";
+                            if (!empty($addrObj['zip'])) echo "<strong>" . e(__('Postal Code:')) . "</strong> " . e($addrObj['zip']) . "<br>";
+                            if (!empty($addrObj['country'])) echo "<strong>" . e(__('Country:')) . "</strong> " . e($addrObj['country']) . "<br>";
                         } else {
-                            echo nl2br(e($addrStr ?: 'No address provided.'));
+                            echo nl2br(e($addrStr ?: __('No address provided.')));
                         }
                     ?>
                 </div>
@@ -332,26 +332,26 @@ function statusBadge($s) {
     <!-- Order Summary Card -->
     <div class="card">
         <div class="card-header">
-            <h2 class="card-title"><i class="fa-solid fa-receipt" style="margin-right: 8px;"></i> Order Summary</h2>
+            <h2 class="card-title"><i class="fa-solid fa-receipt" style="margin-inline-end: 8px;"></i> <?= e(__('Order Summary')) ?></h2>
         </div>
         <div class="card-body">
             <div style="display: flex; justify-content: space-between; margin-bottom: 12px; align-items: center;">
-                <strong>Order Status:</strong>
+                <strong><?= e(__('Order Status:')) ?></strong>
                 <?= statusBadge($order['current_status']) ?>
             </div>
             
             <div style="display: flex; justify-content: space-between; margin-bottom: 12px; align-items: center;">
-                <strong>Payment Status:</strong>
+                <strong><?= e(__('Payment Status:')) ?></strong>
                 <div style="display: flex; align-items: center; gap: 8px;">
                     <?php
                         $pClass = $order['payment_status'] === 'paid' ? 'success' : ($order['payment_status'] === 'failed' ? 'danger' : 'warning');
                     ?>
-                    <span class="status <?= $pClass ?>"><?= ucfirst(str_replace('_', ' ', $order['payment_status'])) ?></span>
+                    <span class="status <?= $pClass ?>"><?= e(is_rtl() ? translate_status($order['payment_status']) : ucfirst(str_replace('_', ' ', $order['payment_status']))) ?></span>
                     <button type="button"
                             onclick="document.getElementById('modal-update-payment').classList.add('show')"
-                            title="Change Payment Status"
+                            title="<?= e(__('Change Payment Status')) ?>"
                             style="background: none; border: 1px solid #cbd5e1; border-radius: 5px; padding: 2px 7px; cursor: pointer; color: #64748b; font-size: 0.78rem; display: inline-flex; align-items: center; gap: 4px; line-height: 1.4;">
-                        <i class="fa-solid fa-pen-to-square" style="font-size: 0.72rem;"></i> Change
+                        <i class="fa-solid fa-pen-to-square" style="font-size: 0.72rem;"></i> <?= e(__('Change')) ?>
                     </button>
                 </div>
             </div>
@@ -368,23 +368,23 @@ function statusBadge($s) {
 
             <div style="margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border-color);">
                 <div style="display: flex; justify-content: space-between; margin-bottom: 8px; color: var(--text-color); font-size: 0.92rem;">
-                    <span>Items Subtotal:</span>
+                    <span><?= e(__('Items Subtotal:')) ?></span>
                     <span><?= get_setting($db, 'currency_symbol', 'SAR') . ' ' . number_format($itemsSubtotal, 2) ?></span>
                 </div>
                 <div style="display: flex; justify-content: space-between; margin-bottom: 8px; color: var(--text-color); font-size: 0.92rem;">
-                    <span><i class="fa-solid fa-truck" style="margin-right: 6px; color: #64748b;"></i>Shipping Fee:</span>
+                    <span><i class="fa-solid fa-truck" style="margin-inline-end: 6px; color: #64748b;"></i><?= e(__('Shipping Fee:')) ?></span>
                     <span>
                         <?php if ($shippingFee > 0): ?>
                             <strong><?= get_setting($db, 'currency_symbol', 'SAR') . ' ' . number_format($shippingFee, 2) ?></strong>
                         <?php else: ?>
-                            <span style="color: #10b981; font-weight: 600;">Free</span>
+                            <span style="color: #10b981; font-weight: 600;"><?= e(__('Free')) ?></span>
                         <?php endif; ?>
                     </span>
                 </div>
             </div>
             
             <div style="margin-top: 10px; padding-top: 12px; border-top: 1px dashed var(--border-color); display: flex; justify-content: space-between; font-size: 1.25rem;">
-                <strong>Total Amount:</strong>
+                <strong><?= e(__('Total Amount:')) ?></strong>
                 <strong style="color: #0f172a;"><?= get_setting($db, 'currency_symbol', 'SAR') . ' ' . number_format($order['total_amount'], 2) ?></strong>
             </div>
             
@@ -394,7 +394,7 @@ function statusBadge($s) {
                         data-number="<?= e($order['order_number']) ?>"
                         data-status="<?= e($order['current_status']) ?>"
                         data-payment="<?= e($order['payment_status']) ?>">
-                    Update Status
+                    <?= e(__('Update Status')) ?>
                 </button>
             </div>
         </div>
@@ -539,7 +539,7 @@ function statusBadge($s) {
     gap: 12px;
     background: #fef2f2;
     border: 1px solid #fee2e2;
-    border-left: 4px solid #ef4444;
+    border-inline-start: 4px solid #ef4444;
     border-radius: 8px;
     padding: 12px 16px;
     margin-bottom: 24px;
@@ -646,27 +646,27 @@ function statusBadge($s) {
             }
 
             $lStatusLower = strtolower($order['leajlak_status'] ?? '');
-            $step2Desc = 'Your order has been accepted';
+            $step2Desc = __('Your order has been accepted');
             if ($lStatusLower === 'reached shop') {
-                $step2Desc = 'Driver arrived at branch';
+                $step2Desc = __('Driver arrived at branch');
             } elseif ($lStatusLower === 'start ride') {
-                $step2Desc = 'Driver on the way to branch';
+                $step2Desc = __('Driver on the way to branch');
             } elseif ($lStatusLower === 'order accept') {
-                $step2Desc = 'Driver assigned & accepted';
+                $step2Desc = __('Driver assigned & accepted');
             }
         ?>
 
         <div class="tracking-header-row">
             <div>
                 <div class="tracking-title-wrap">
-                    <h3 style="margin: 0; color: #637286; font-size: 1.5rem; font-weight: 500;">Order Tracking</h3>
+                    <h3 style="margin: 0; color: #637286; font-size: 1.5rem; font-weight: 500;"><?= e(__('Order Tracking')) ?></h3>
                     <?php if ($isCancelled): ?>
-                        <span class="tracking-badge-cancelled"><i class="fa-solid fa-ban"></i> Cancelled</span>
+                        <span class="tracking-badge-cancelled"><i class="fa-solid fa-ban"></i> <?= e(__('Cancelled')) ?></span>
                     <?php elseif ($isReturned): ?>
-                        <span class="tracking-badge-cancelled" style="background: #fef3c7; color: #b45309; border-color: #fcd34d;"><i class="fa-solid fa-arrow-rotate-left"></i> Returned</span>
+                        <span class="tracking-badge-cancelled" style="background: #fef3c7; color: #b45309; border-color: #fcd34d;"><i class="fa-solid fa-arrow-rotate-left"></i> <?= e(__('Returned')) ?></span>
                     <?php endif; ?>
                 </div>
-                <p style="margin: 5px 0 0; color: #8c98a4; font-size: 0.9rem;">Follow your order journey in real-time</p>
+                <p style="margin: 5px 0 0; color: #8c98a4; font-size: 0.9rem;"><?= e(__('Follow your order journey in real-time')) ?></p>
             </div>
         </div>
 
@@ -674,8 +674,8 @@ function statusBadge($s) {
         <div class="cancelled-alert-banner">
             <i class="fa-solid fa-circle-xmark"></i>
             <div>
-                <strong>Order Cancelled</strong>
-                <p>This order was cancelled on Leajlak. Delivery has been terminated.</p>
+                <strong><?= e(__('Order Cancelled')) ?></strong>
+                <p><?= e(__('This order was cancelled on Leajlak. Delivery has been terminated.')) ?></p>
             </div>
         </div>
         <?php endif; ?>
@@ -708,28 +708,28 @@ function statusBadge($s) {
 
             <div class="step <?= $s1['class'] ?>">
                 <div class="step-icon"><i class="fa-solid <?= $s1['icon'] ?: 'fa-check' ?>"></i></div>
-                <h4>New Order</h4>
-                <p><?= ($isCancelled && $cancelledStep == 1) ? 'Cancelled at this stage' : 'New order is placed' ?></p>
+                <h4><?= e(__('New Order')) ?></h4>
+                <p><?= e(($isCancelled && $cancelledStep == 1) ? __('Cancelled at this stage') : __('New order is placed')) ?></p>
             </div>
             <div class="step <?= $s2['class'] ?>">
                 <div class="step-icon"><i class="fa-solid <?= $s2['icon'] ?: 'fa-check' ?>"></i></div>
-                <h4>Order Accept</h4>
-                <p><?= ($isCancelled && $cancelledStep == 2) ? 'Cancelled at this stage' : $step2Desc ?></p>
+                <h4><?= e(__('Order Accept')) ?></h4>
+                <p><?= e(($isCancelled && $cancelledStep == 2) ? __('Cancelled at this stage') : $step2Desc) ?></p>
             </div>
             <div class="step <?= $s3['class'] ?>">
                 <div class="step-icon"><i class="fa-solid <?= $s3['icon'] ?: 'fa-motorcycle' ?>"></i></div>
-                <h4>Order Picked</h4>
-                <p><?= ($isCancelled && $cancelledStep == 3) ? 'Cancelled at this stage' : 'Order picked up from shop' ?></p>
+                <h4><?= e(__('Order Picked')) ?></h4>
+                <p><?= e(($isCancelled && $cancelledStep == 3) ? __('Cancelled at this stage') : __('Order picked up from shop')) ?></p>
             </div>
             <div class="step <?= $s4['class'] ?>">
                 <div class="step-icon"><i class="fa-solid <?= $s4['icon'] ?: 'fa-truck-fast' ?>"></i></div>
-                <h4>Shipped</h4>
-                <p><?= ($isCancelled && $cancelledStep == 4) ? 'Cancelled at this stage' : 'Order is on the way to you' ?></p>
+                <h4><?= e(__('Shipped')) ?></h4>
+                <p><?= e(($isCancelled && $cancelledStep == 4) ? __('Cancelled at this stage') : __('Order is on the way to you')) ?></p>
             </div>
             <div class="step <?= $s5['class'] ?>">
                 <div class="step-icon"><i class="fa-solid <?= $s5['icon'] ?: 'fa-check' ?>"></i></div>
-                <h4>Delivered</h4>
-                <p>Order successfully delivered</p>
+                <h4><?= e(__('Delivered')) ?></h4>
+                <p><?= e(__('Order successfully delivered')) ?></p>
             </div>
         </div>
 
@@ -738,7 +738,7 @@ function statusBadge($s) {
             <div class="captain-avatar"><i class="fa-solid fa-motorcycle"></i></div>
             <div class="captain-info">
                 <h4><?= e($order['leajlak_captain_name']) ?></h4>
-                <p><?= !empty($order['leajlak_captain_phone']) ? '<i class="fa-solid fa-phone"></i> ' . e($order['leajlak_captain_phone']) : 'Delivery Captain' ?></p>
+                <p><?= !empty($order['leajlak_captain_phone']) ? '<i class="fa-solid fa-phone"></i> ' . e($order['leajlak_captain_phone']) : e(__('Delivery Captain')) ?></p>
             </div>
         </div>
         <?php endif; ?>
@@ -749,24 +749,24 @@ function statusBadge($s) {
 <!-- Order Items -->
 <div class="card" style="margin-top: 24px;">
     <div class="card-header">
-        <h2 class="card-title"><i class="fa-solid fa-box-open" style="margin-right: 8px;"></i> Items Ordered</h2>
+        <h2 class="card-title"><i class="fa-solid fa-box-open" style="margin-inline-end: 8px;"></i> <?= e(__('Items Ordered')) ?></h2>
     </div>
     <div class="table-responsive">
         <table class="table">
             <thead>
                 <tr>
-                    <th>Item</th>
-                    <th>SKU</th>
-                    <th class="text-right">Price</th>
-                    <th class="text-center">Qty</th>
-                    <th class="text-right">Total</th>
+                    <th><?= e(__('Item')) ?></th>
+                    <th><?= e(__('SKU')) ?></th>
+                    <th class="text-right"><?= e(__('Price')) ?></th>
+                    <th class="text-center"><?= e(__('Qty')) ?></th>
+                    <th class="text-right"><?= e(__('Total')) ?></th>
                 </tr>
             </thead>
             <tbody>
                 <?php if (empty($items)): ?>
                     <tr>
                         <td colspan="5" class="empty-state" style="padding: 32px; text-align: center;">
-                            <p>No items found for this order.</p>
+                            <p><?= e(__('No items found for this order.')) ?></p>
                         </td>
                     </tr>
                 <?php else: ?>
@@ -775,7 +775,7 @@ function statusBadge($s) {
                         <td>
                             <strong><?= e($item['item_name']) ?></strong>
                         </td>
-                        <td class="text-muted"><?= e($item['sku'] ?: 'N/A') ?></td>
+                        <td class="text-muted"><?= e($item['sku'] ?: __('N/A')) ?></td>
                         <td class="text-right"><?= get_setting($db, 'currency_symbol', 'SAR') . ' ' . number_format($item['unit_price'], 2) ?></td>
                         <td class="text-center">x<?= (int)$item['quantity'] ?></td>
                         <td class="text-right"><strong><?= get_setting($db, 'currency_symbol', 'SAR') . ' ' . number_format($item['subtotal'], 2) ?></strong></td>
@@ -785,21 +785,21 @@ function statusBadge($s) {
             </tbody>
             <tfoot>
                 <tr style="border-top: 1px solid var(--border-color);">
-                    <td colspan="4" class="text-right" style="padding-top: 12px; color: #64748b; font-weight: 500;">Items Subtotal:</td>
+                    <td colspan="4" class="text-right" style="padding-top: 12px; color: #64748b; font-weight: 500;"><?= e(__('Items Subtotal:')) ?></td>
                     <td class="text-right" style="padding-top: 12px; font-weight: 600;"><?= get_setting($db, 'currency_symbol', 'SAR') . ' ' . number_format($itemsSubtotal, 2) ?></td>
                 </tr>
                 <tr>
-                    <td colspan="4" class="text-right" style="color: #64748b; font-weight: 500;"><i class="fa-solid fa-truck" style="margin-right: 4px;"></i> Shipping Fee:</td>
+                    <td colspan="4" class="text-right" style="color: #64748b; font-weight: 500;"><i class="fa-solid fa-truck" style="margin-inline-end: 4px;"></i> <?= e(__('Shipping Fee:')) ?></td>
                     <td class="text-right" style="font-weight: 600;">
                         <?php if ($shippingFee > 0): ?>
                             <?= get_setting($db, 'currency_symbol', 'SAR') . ' ' . number_format($shippingFee, 2) ?>
                         <?php else: ?>
-                            <span style="color: #10b981;">Free</span>
+                            <span style="color: #10b981;"><?= e(__('Free')) ?></span>
                         <?php endif; ?>
                     </td>
                 </tr>
                 <tr style="border-top: 2px solid var(--border-color); font-size: 1.05rem;">
-                    <td colspan="4" class="text-right" style="font-weight: 700; color: #0f172a;">Grand Total:</td>
+                    <td colspan="4" class="text-right" style="font-weight: 700; color: #0f172a;"><?= e(__('Grand Total:')) ?></td>
                     <td class="text-right" style="font-weight: 700; color: #0f172a;"><?= get_setting($db, 'currency_symbol', 'SAR') . ' ' . number_format($order['total_amount'], 2) ?></td>
                 </tr>
             </tfoot>
@@ -816,35 +816,35 @@ function statusBadge($s) {
             <input type="hidden" name="order_id" id="modal_order_id" value="">
             
             <div class="modal-header">
-                <h3 class="modal-title">Update Order <span id="modal_order_number"></span></h3>
-                <button type="button" class="modal-close" aria-label="Close" onclick="closeModal('modal-update-status')">
+                <h3 class="modal-title"><?= e(__('Update Order')) ?> <span id="modal_order_number"></span></h3>
+                <button type="button" class="modal-close" aria-label="<?= e(__('Close')) ?>" onclick="closeModal('modal-update-status')">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
             
             <div class="modal-body">
                 <div class="form-group">
-                    <label for="new_status">Order Status</label>
+                    <label for="new_status"><?= e(__('Order Status')) ?></label>
                     <select name="new_status" id="new_status" class="form-control" required>
                           <?php foreach(array_unique(array_merge(["New","Ready","Out For Delivery","Delivered","Cancelled"], [$order["current_status"]])) as $st): ?>
-                              <option value="<?= $st ?>"><?= $st ?></option>
+                              <option value="<?= $st ?>"><?= e(translate_status($st)) ?></option>
                           <?php endforeach; ?>
                       </select>
                 </div>
                 
                 <div class="form-group" style="margin-top:16px;">
-                    <label for="new_payment_status">Payment Status</label>
+                    <label for="new_payment_status"><?= e(__('Payment Status')) ?></label>
                     <select name="new_payment_status" id="new_payment_status" class="form-control" required>
                           <?php foreach(array_unique(array_merge(["pending", "paid"], [$order["payment_status"]])) as $ps): ?>
-                              <option value="<?= $ps ?>"><?= ucfirst(str_replace("_", " ", $ps)) ?></option>
+                              <option value="<?= $ps ?>"><?= e(is_rtl() ? translate_status($ps) : ucfirst(str_replace("_", " ", $ps))) ?></option>
                           <?php endforeach; ?>
                       </select>
                 </div>
             </div>
             
             <div class="modal-footer">
-                <button type="button" class="btn btn-outline" onclick="closeModal('modal-update-status')">Cancel</button>
-                <button type="submit" class="btn btn-primary">Save & Sync</button>
+                <button type="button" class="btn btn-outline" onclick="closeModal('modal-update-status')"><?= e(__('Cancel')) ?></button>
+                <button type="submit" class="btn btn-primary"><?= e(__('Save & Sync')) ?></button>
             </div>
         </form>
     </div>
@@ -860,31 +860,31 @@ function statusBadge($s) {
             
             <div class="modal-header">
                 <h3 class="modal-title" style="display: flex; align-items: center; gap: 8px;">
-                    <i class="fa-solid fa-credit-card" style="color: var(--primary);"></i> Update Payment Status
+                    <i class="fa-solid fa-credit-card" style="color: var(--primary);"></i> <?= e(__('Update Payment Status')) ?>
                 </h3>
-                <button type="button" class="modal-close" aria-label="Close" onclick="closeModal('modal-update-payment')">
+                <button type="button" class="modal-close" aria-label="<?= e(__('Close')) ?>" onclick="closeModal('modal-update-payment')">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
             
             <div class="modal-body" style="padding: 20px 24px;">
                 <p style="margin: 0 0 16px; font-size: 14px; color: var(--text-main);">
-                    Select payment status for order <strong>#<?= e($order['order_number']) ?></strong>:
+                    <?= __('Select payment status for order :order:', [':order' => '<strong>#' . e($order['order_number']) . '</strong>']) ?>
                 </p>
                 <div class="form-group">
-                    <label for="detail_payment_status" style="display: block; margin-bottom: 6px; font-size: 13px; font-weight: 500;">Payment Status</label>
+                    <label for="detail_payment_status" style="display: block; margin-bottom: 6px; font-size: 13px; font-weight: 500;"><?= e(__('Payment Status')) ?></label>
                     <select name="new_payment_status" id="detail_payment_status" class="form-control" style="width: 100%; padding: 8px 12px; border: 1px solid var(--border-color); border-radius: 6px; font-size: 14px;" required>
-                        <option value="paid" <?= $order['payment_status'] === 'paid' ? 'selected' : '' ?>>Paid</option>
-                        <option value="pending" <?= $order['payment_status'] === 'pending' ? 'selected' : '' ?>>Pending</option>
-                        <option value="refunded" <?= in_array($order['payment_status'], ['refunded', 'partially_refunded']) ? 'selected' : '' ?>>Refunded</option>
-                        <option value="failed" <?= $order['payment_status'] === 'failed' ? 'selected' : '' ?>>Failed</option>
+                        <option value="paid" <?= $order['payment_status'] === 'paid' ? 'selected' : '' ?>><?= e(__('Paid')) ?></option>
+                        <option value="pending" <?= $order['payment_status'] === 'pending' ? 'selected' : '' ?>><?= e(__('Pending')) ?></option>
+                        <option value="refunded" <?= in_array($order['payment_status'], ['refunded', 'partially_refunded']) ? 'selected' : '' ?>><?= e(__('Refunded')) ?></option>
+                        <option value="failed" <?= $order['payment_status'] === 'failed' ? 'selected' : '' ?>><?= e(__('Failed')) ?></option>
                     </select>
                 </div>
             </div>
             
             <div class="modal-footer" style="display: flex; justify-content: flex-end; gap: 8px;">
-                <button type="button" class="btn btn-outline" onclick="closeModal('modal-update-payment')">Cancel</button>
-                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Save & Sync</button>
+                <button type="button" class="btn btn-outline" onclick="closeModal('modal-update-payment')"><?= e(__('Cancel')) ?></button>
+                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> <?= e(__('Save & Sync')) ?></button>
             </div>
         </form>
     </div>

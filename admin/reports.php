@@ -122,13 +122,13 @@ require_once __DIR__ . '/includes/topbar.php';
 
 <div class="page-header">
     <div>
-        <h1 class="page-title">Reports &amp; Analytics</h1>
-        <p class="page-subtitle">Live data from your database. Use the date filter to narrow down period-specific metrics.</p>
+        <h1 class="page-title"><?= e(__('Reports & Analytics')) ?></h1>
+        <p class="page-subtitle"><?= e(__('Live data from your database. Use the date filter to narrow down period-specific metrics.')) ?></p>
     </div>
     <div class="page-actions">
         <a href="reports_export.php?date_from=<?= urlencode($dateFrom) ?>&date_to=<?= urlencode($dateTo) ?>"
            class="btn btn-outline" id="btn-export-csv">
-            <i class="fa-solid fa-file-csv"></i> Export CSV
+            <i class="fa-solid fa-file-csv"></i> <?= e(__('Export CSV')) ?>
         </a>
     </div>
 </div>
@@ -141,17 +141,17 @@ require_once __DIR__ . '/includes/topbar.php';
         <form method="GET" action="reports.php" class="search-form" id="date-filter-form">
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                 <i class="fa-regular fa-calendar" style="color:var(--text-muted);"></i>
-                <label style="font-size:13px;font-weight:600;color:var(--text-muted);">From</label>
+                <label style="font-size:13px;font-weight:600;color:var(--text-muted);"><?= e(__('From')) ?></label>
                 <input type="date" name="date_from" id="date_from" value="<?= e($dateFrom) ?>" class="form-control" style="width:160px;">
-                <label style="font-size:13px;font-weight:600;color:var(--text-muted);">To</label>
+                <label style="font-size:13px;font-weight:600;color:var(--text-muted);"><?= e(__('To')) ?></label>
                 <input type="date" name="date_to" id="date_to" value="<?= e($dateTo) ?>" class="form-control" style="width:160px;">
                 <button type="submit" class="btn btn-primary" id="btn-apply-filter">
-                    <i class="fa-solid fa-filter"></i> Apply Filter
+                    <i class="fa-solid fa-filter"></i> <?= e(__('Apply Filter')) ?>
                 </button>
-                <a href="reports.php" class="btn btn-outline" id="btn-reset-filter">Reset</a>
+                <a href="reports.php" class="btn btn-outline" id="btn-reset-filter"><?= e(__('Reset')) ?></a>
             </div>
-            <span style="font-size:12px;color:var(--text-muted);margin-left:auto;">
-                Showing data for: <strong><?= date('d M Y', strtotime($dateFrom)) ?> &ndash; <?= date('d M Y', strtotime($dateTo)) ?></strong>
+            <span style="font-size:12px;color:var(--text-muted);margin-inline-start:auto;">
+                <?= e(__('Showing data for:')) ?> <strong><?= date('d M Y', strtotime($dateFrom)) ?> &ndash; <?= date('d M Y', strtotime($dateTo)) ?></strong>
             </span>
         </form>
     </div>
@@ -165,28 +165,28 @@ require_once __DIR__ . '/includes/topbar.php';
         <div class="stat-icon primary"><i class="fa-solid fa-box-open"></i></div>
         <div class="stat-details">
             <h3><?= number_format($totalOrders) ?></h3>
-            <p>Total Orders</p>
+            <p><?= e(__('Total Orders')) ?></p>
         </div>
     </div>
     <div class="stat-card">
         <div class="stat-icon warning"><i class="fa-solid fa-clock"></i></div>
         <div class="stat-details">
             <h3><?= number_format($pendingOrders) ?></h3>
-            <p>New / Pending</p>
+            <p><?= e(__('New / Pending')) ?></p>
         </div>
     </div>
     <div class="stat-card">
         <div class="stat-icon success"><i class="fa-solid fa-circle-check"></i></div>
         <div class="stat-details">
             <h3><?= number_format($deliveredOrders) ?></h3>
-            <p>Delivered</p>
+            <p><?= e(__('Delivered')) ?></p>
         </div>
     </div>
     <div class="stat-card">
         <div class="stat-icon danger"><i class="fa-solid fa-ban"></i></div>
         <div class="stat-details">
             <h3><?= number_format($cancelledOrders) ?></h3>
-            <p>Cancelled</p>
+            <p><?= e(__('Cancelled')) ?></p>
         </div>
     </div>
 </div>
@@ -199,28 +199,28 @@ require_once __DIR__ . '/includes/topbar.php';
         <div class="stat-icon info"><i class="fa-solid fa-store"></i></div>
         <div class="stat-details">
             <h3><?= $totalBranches ?></h3>
-            <p>Total Branches</p>
+            <p><?= e(__('Total Branches')) ?></p>
         </div>
     </div>
     <div class="stat-card">
         <div class="stat-icon success"><i class="fa-solid fa-store-slash"></i></div>
         <div class="stat-details">
             <h3><?= $activeBranches ?></h3>
-            <p>Active Branches</p>
+            <p><?= e(__('Active Branches')) ?></p>
         </div>
     </div>
     <div class="stat-card">
         <div class="stat-icon primary"><i class="fa-solid fa-users"></i></div>
         <div class="stat-details">
             <h3><?= $totalManagers ?></h3>
-            <p>Total Managers</p>
+            <p><?= e(__('Total Managers')) ?></p>
         </div>
     </div>
     <div class="stat-card">
         <div class="stat-icon success"><i class="fa-solid fa-user-check"></i></div>
         <div class="stat-details">
             <h3><?= $activeManagers ?></h3>
-            <p>Active Managers</p>
+            <p><?= e(__('Active Managers')) ?></p>
         </div>
     </div>
 </div>
@@ -228,8 +228,8 @@ require_once __DIR__ . '/includes/topbar.php';
     <div class="stat-card">
         <div class="stat-icon warning" style="font-weight: 800; font-size: 14px; letter-spacing: 0.5px;"><?= e($currencySymbol) ?></div>
         <div class="stat-details">
-            <h3><span style="font-size: 16px; font-weight: 600; color: var(--text-muted); margin-right: 4px;"><?= e($currencySymbol) ?></span><?= number_format($periodRevenue, 2) ?></h3>
-            <p>Revenue (period)</p>
+            <h3><span style="font-size: 16px; font-weight: 600; color: var(--text-muted); margin-inline-end: 4px;"><?= e($currencySymbol) ?></span><?= number_format($periodRevenue, 2) ?></h3>
+            <p><?= e(__('Revenue (period)')) ?></p>
         </div>
     </div>
 </div>
@@ -242,18 +242,18 @@ require_once __DIR__ . '/includes/topbar.php';
     <!-- Orders by Branch -->
     <div class="card">
         <div class="card-header">
-            <h2 class="card-title"><i class="fa-solid fa-store" style="margin-right:8px;color:var(--primary);"></i>Orders by Branch</h2>
+            <h2 class="card-title"><i class="fa-solid fa-store" style="margin-inline-end:8px;color:var(--primary);"></i><?= e(__('Orders by Branch')) ?></h2>
             <span style="font-size:12px;color:var(--text-muted);"><?= e($dateFrom) ?> &ndash; <?= e($dateTo) ?></span>
         </div>
         <div class="card-body">
             <?php if (empty($byBranch)): ?>
-            <p class="text-muted" style="text-align:center;padding:24px 0;">No data for this period.</p>
+            <p class="text-muted" style="text-align:center;padding:24px 0;"><?= e(__('No data for this period.')) ?></p>
             <?php else: ?>
             <?php foreach ($byBranch as $row): ?>
             <div class="report-row">
                 <div class="label">
                     <?= e($row['branch_name']) ?>
-                    <small style="color:var(--text-muted);margin-left:4px;">(<?= e($row['branch_code']) ?>)</small>
+                    <small style="color:var(--text-muted);margin-inline-start:4px;">(<?= e($row['branch_code']) ?>)</small>
                 </div>
                 <div class="progress-bar-wrap" style="max-width:120px;">
                     <div class="progress-bar" style="width:<?= $maxBranchOrders > 0 ? round(($row['total_orders'] / $maxBranchOrders) * 100) : 0 ?>%;"></div>
@@ -268,12 +268,12 @@ require_once __DIR__ . '/includes/topbar.php';
     <!-- Orders by Status -->
     <div class="card">
         <div class="card-header">
-            <h2 class="card-title"><i class="fa-solid fa-chart-pie" style="margin-right:8px;color:var(--primary);"></i>Orders by Status</h2>
-            <span style="font-size:12px;color:var(--text-muted);"><?= $totalInPeriod ?> total</span>
+            <h2 class="card-title"><i class="fa-solid fa-chart-pie" style="margin-inline-end:8px;color:var(--primary);"></i><?= e(__('Orders by Status')) ?></h2>
+            <span style="font-size:12px;color:var(--text-muted);"><?= $totalInPeriod ?> <?= e(__('total')) ?></span>
         </div>
         <div class="card-body">
             <?php if (empty($byStatus)): ?>
-            <p class="text-muted" style="text-align:center;padding:24px 0;">No data for this period.</p>
+            <p class="text-muted" style="text-align:center;padding:24px 0;"><?= e(__('No data for this period.')) ?></p>
             <?php else: ?>
             <?php foreach ($byStatus as $row): ?>
             <?php
@@ -282,8 +282,8 @@ require_once __DIR__ . '/includes/topbar.php';
             ?>
             <div class="report-row">
                 <div class="label">
-                    <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:<?= $color ?>;margin-right:8px;vertical-align:middle;"></span>
-                    <?= e($row['status_label']) ?>
+                    <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:<?= $color ?>;margin-inline-end:8px;vertical-align:middle;"></span>
+                    <?= e(translate_status($row['status_label'])) ?>
                 </div>
                 <div class="progress-bar-wrap">
                     <div class="progress-bar" style="width:<?= $pct ?>%;background:<?= $color ?>;"></div>
@@ -303,10 +303,10 @@ require_once __DIR__ . '/includes/topbar.php';
 ──────────────────────────────── -->
 <div class="card" style="margin-top:24px;">
     <div class="card-header">
-        <h2 class="card-title">Branch Performance Detail</h2>
+        <h2 class="card-title"><?= e(__('Branch Performance Detail')) ?></h2>
         <a href="reports_export.php?date_from=<?= urlencode($dateFrom) ?>&date_to=<?= urlencode($dateTo) ?>"
            class="btn btn-sm btn-outline" id="btn-export-detail">
-            <i class="fa-solid fa-download"></i> Export CSV
+            <i class="fa-solid fa-download"></i> <?= e(__('Export CSV')) ?>
         </a>
     </div>
     <div class="table-responsive">
@@ -314,17 +314,17 @@ require_once __DIR__ . '/includes/topbar.php';
             <table class="table" id="branch-detail-table">
             <thead>
                 <tr>
-                    <th>Branch</th>
-                    <th>Code</th>
-                    <th>Total Orders</th>
-                    <th>Delivered</th>
-                    <th>Cancelled</th>
-                    <th>Revenue (<?= e($currencySymbol) ?>)</th>
+                    <th><?= e(__('Branch')) ?></th>
+                    <th><?= e(__('Code')) ?></th>
+                    <th><?= e(__('Total Orders')) ?></th>
+                    <th><?= e(__('Delivered')) ?></th>
+                    <th><?= e(__('Cancelled')) ?></th>
+                    <th><?= e(__('Revenue')) ?> (<?= e($currencySymbol) ?>)</th>
                 </tr>
             </thead>
             <tbody>
             <?php if (empty($byBranch)): ?>
-                <tr><td colspan="6" class="empty-state">No branch data for this period.</td></tr>
+                <tr><td colspan="6" class="empty-state"><?= e(__('No branch data for this period.')) ?></td></tr>
             <?php else: ?>
                 <?php foreach ($byBranch as $row): ?>
                 <tr>
@@ -349,19 +349,18 @@ require_once __DIR__ . '/includes/topbar.php';
 <div class="card" style="margin-top:24px;">
     <div class="card-header">
         <h2 class="card-title">
-            <i class="fa-brands fa-shopify" style="margin-right:8px;color:#96bf48;"></i>
-            Shopify Analytics
+            <i class="fa-brands fa-shopify" style="margin-inline-end:8px;color:#96bf48;"></i>
+            <?= e(__('Shopify Analytics')) ?>
         </h2>
-        <span class="status inactive">Coming Soon</span>
+        <span class="status inactive"><?= e(__('Coming Soon')) ?></span>
     </div>
     <div class="card-body" style="text-align:center;padding:48px 24px;">
         <div style="width:72px;height:72px;background:var(--bg-main);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;border:2px dashed var(--border);">
             <i class="fa-brands fa-shopify" style="font-size:32px;color:#96bf48;opacity:0.5;"></i>
         </div>
-        <h3 style="font-size:16px;font-weight:600;margin-bottom:8px;">Shopify Integration Pending</h3>
+        <h3 style="font-size:16px;font-weight:600;margin-bottom:8px;"><?= e(__('Shopify Integration Pending')) ?></h3>
         <p class="text-muted" style="font-size:14px;max-width:420px;margin:0 auto;">
-            Once Shopify integration is configured in <strong>Settings</strong>, live store analytics including
-            revenue trends, product performance, and sync status will appear here.
+            <?= e(__('Once Shopify integration is configured in Settings, live store analytics including revenue trends, product performance, and sync status will appear here.')) ?>
         </p>
     </div>
 </div>

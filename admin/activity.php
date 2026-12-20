@@ -246,11 +246,11 @@ require_once __DIR__ . '/includes/topbar.php';
 
 <div class="page-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
     <div>
-        <h1 class="page-title"><i class="fa-solid fa-clock-rotate-left" style="color: var(--primary); margin-right: 8px;"></i>Activity Log</h1>
-        <p class="page-subtitle">Track real-time system events, staff actions, status updates, and delivery integration logs.</p>
+        <h1 class="page-title"><i class="fa-solid fa-clock-rotate-left" style="color: var(--primary); margin-inline-end: 8px;"></i><?= e(__('Activity Log')) ?></h1>
+        <p class="page-subtitle"><?= e(__('Track real-time system events, staff actions, status updates, and delivery integration logs.')) ?></p>
     </div>
     <div>
-        <a href="dashboard.php" class="btn btn-outline"><i class="fa-solid fa-house" style="margin-right: 5px;"></i>Dashboard</a>
+        <a href="dashboard.php" class="btn btn-outline"><i class="fa-solid fa-house" style="margin-inline-end: 5px;"></i><?= e(__('Dashboard')) ?></a>
     </div>
 </div>
 
@@ -262,7 +262,7 @@ require_once __DIR__ . '/includes/topbar.php';
         </div>
         <div class="stat-details">
             <h3><?= number_format($totalAllEvents) ?></h3>
-            <p>Total Events Logged</p>
+            <p><?= e(__('Total Events Logged')) ?></p>
         </div>
     </div>
     <div class="stat-card">
@@ -271,7 +271,7 @@ require_once __DIR__ . '/includes/topbar.php';
         </div>
         <div class="stat-details">
             <h3><?= number_format($totalEventsToday) ?></h3>
-            <p>Events Today</p>
+            <p><?= e(__('Events Today')) ?></p>
         </div>
     </div>
     <div class="stat-card">
@@ -280,7 +280,7 @@ require_once __DIR__ . '/includes/topbar.php';
         </div>
         <div class="stat-details">
             <h3><?= number_format($totalLogins) ?></h3>
-            <p>Staff Logins</p>
+            <p><?= e(__('Staff Logins')) ?></p>
         </div>
     </div>
     <div class="stat-card">
@@ -289,7 +289,7 @@ require_once __DIR__ . '/includes/topbar.php';
         </div>
         <div class="stat-details">
             <h3><?= number_format($totalErrors) ?></h3>
-            <p>Warnings & Errors</p>
+            <p><?= e(__('Warnings & Errors')) ?></p>
         </div>
     </div>
 </div>
@@ -301,36 +301,36 @@ require_once __DIR__ . '/includes/topbar.php';
             
             <!-- Search -->
             <div style="flex: 1 1 220px;">
-                <label style="display: block; font-size: 0.78rem; font-weight: 600; margin-bottom: 4px; color: var(--text-muted);">SEARCH LOGS</label>
+                <label style="display: block; font-size: 0.78rem; font-weight: 600; margin-bottom: 4px; color: var(--text-muted);"><?= e(__('Search Logs')) ?></label>
                 <div style="position: relative;">
-                    <i class="fa-solid fa-magnifying-glass" style="position: absolute; left: 10px; top: 10px; color: #94a3b8; font-size: 0.85rem;"></i>
-                    <input type="text" name="search" value="<?= e($search) ?>" placeholder="Keywords, order #, user, IP..." 
-                           class="form-control" style="padding-left: 32px; width: 100%; height: 38px;">
+                    <i class="fa-solid fa-magnifying-glass" style="position: absolute; <?= is_rtl() ? 'right' : 'left' ?>: 10px; top: 10px; color: #94a3b8; font-size: 0.85rem;"></i>
+                    <input type="text" name="search" value="<?= e($search) ?>" placeholder="<?= e(__('Keywords, order #, user, IP...')) ?>" 
+                           class="form-control" style="padding-<?= is_rtl() ? 'right' : 'left' ?>: 32px; width: 100%; height: 38px;">
                 </div>
             </div>
 
             <!-- Action Filter -->
             <div style="flex: 0 1 180px;">
-                <label style="display: block; font-size: 0.78rem; font-weight: 600; margin-bottom: 4px; color: var(--text-muted);">EVENT TYPE</label>
+                <label style="display: block; font-size: 0.78rem; font-weight: 600; margin-bottom: 4px; color: var(--text-muted);"><?= e(__('Event Type')) ?></label>
                 <select name="action_type" class="form-control" style="width: 100%; height: 38px;">
-                    <option value="">All Event Types</option>
-                    <option value="orders" <?= $filterAction === 'orders' ? 'selected' : '' ?>>Order & Payment Updates</option>
-                    <option value="leajlak" <?= $filterAction === 'leajlak' ? 'selected' : '' ?>>Leajlak Delivery Events</option>
-                    <option value="inventory" <?= $filterAction === 'inventory' ? 'selected' : '' ?>>Inventory Adjustments</option>
-                    <option value="auth" <?= $filterAction === 'auth' ? 'selected' : '' ?>>Logins & Security</option>
-                    <option value="errors" <?= $filterAction === 'errors' ? 'selected' : '' ?>>⚠️ Errors & Warnings Only</option>
+                    <option value=""><?= e(__('All Event Types')) ?></option>
+                    <option value="orders" <?= $filterAction === 'orders' ? 'selected' : '' ?>><?= e(__('Order & Payment Updates')) ?></option>
+                    <option value="leajlak" <?= $filterAction === 'leajlak' ? 'selected' : '' ?>><?= e(__('Leajlak Delivery Events')) ?></option>
+                    <option value="inventory" <?= $filterAction === 'inventory' ? 'selected' : '' ?>><?= e(__('Inventory Adjustments')) ?></option>
+                    <option value="auth" <?= $filterAction === 'auth' ? 'selected' : '' ?>><?= e(__('Logins & Security')) ?></option>
+                    <option value="errors" <?= $filterAction === 'errors' ? 'selected' : '' ?>><?= e(__('⚠️ Errors & Warnings Only')) ?></option>
                 </select>
             </div>
 
             <!-- User Filter -->
             <div style="flex: 0 1 180px;">
-                <label style="display: block; font-size: 0.78rem; font-weight: 600; margin-bottom: 4px; color: var(--text-muted);">PERFORMED BY</label>
+                <label style="display: block; font-size: 0.78rem; font-weight: 600; margin-bottom: 4px; color: var(--text-muted);"><?= e(__('Performed By')) ?></label>
                 <select name="user_id" class="form-control" style="width: 100%; height: 38px;">
-                    <option value="">All Users & System</option>
-                    <option value="system" <?= $filterUser === 'system' ? 'selected' : '' ?>>🤖 System & Webhooks</option>
+                    <option value=""><?= e(__('All Users & System')) ?></option>
+                    <option value="system" <?= $filterUser === 'system' ? 'selected' : '' ?>><?= e(__('🤖 System & Webhooks')) ?></option>
                     <?php foreach ($filterUsersList as $u): ?>
                         <option value="<?= $u['id'] ?>" <?= $filterUser === (string)$u['id'] ? 'selected' : '' ?>>
-                            <?= e($u['name']) ?> (<?= $u['role'] === 'super_admin' ? 'Admin' : 'Manager' ?>)
+                            <?= e($u['name']) ?> (<?= e(__($u['role'] === 'super_admin' ? 'Admin' : 'Manager')) ?>)
                         </option>
                     <?php endforeach; ?>
                 </select>
@@ -338,23 +338,23 @@ require_once __DIR__ . '/includes/topbar.php';
 
             <!-- Date Range Filter -->
             <div style="flex: 0 1 150px;">
-                <label style="display: block; font-size: 0.78rem; font-weight: 600; margin-bottom: 4px; color: var(--text-muted);">DATE RANGE</label>
+                <label style="display: block; font-size: 0.78rem; font-weight: 600; margin-bottom: 4px; color: var(--text-muted);"><?= e(__('Date Range')) ?></label>
                 <select name="date_range" class="form-control" style="width: 100%; height: 38px;">
-                    <option value="">All Time</option>
-                    <option value="today" <?= $filterDate === 'today' ? 'selected' : '' ?>>Today</option>
-                    <option value="yesterday" <?= $filterDate === 'yesterday' ? 'selected' : '' ?>>Yesterday</option>
-                    <option value="week" <?= $filterDate === 'week' ? 'selected' : '' ?>>Last 7 Days</option>
-                    <option value="month" <?= $filterDate === 'month' ? 'selected' : '' ?>>Last 30 Days</option>
+                    <option value=""><?= e(__('All Time')) ?></option>
+                    <option value="today" <?= $filterDate === 'today' ? 'selected' : '' ?>><?= e(__('Today')) ?></option>
+                    <option value="yesterday" <?= $filterDate === 'yesterday' ? 'selected' : '' ?>><?= e(__('Yesterday')) ?></option>
+                    <option value="week" <?= $filterDate === 'week' ? 'selected' : '' ?>><?= e(__('Last 7 Days')) ?></option>
+                    <option value="month" <?= $filterDate === 'month' ? 'selected' : '' ?>><?= e(__('Last 30 Days')) ?></option>
                 </select>
             </div>
 
             <!-- Buttons -->
             <div style="display: flex; gap: 8px;">
                 <button type="submit" class="btn btn-primary" style="height: 38px; padding: 0 16px;">
-                    <i class="fa-solid fa-filter" style="margin-right: 5px;"></i>Filter
+                    <i class="fa-solid fa-filter" style="margin-inline-end: 5px;"></i><?= e(__('Filter')) ?>
                 </button>
                 <?php if ($search !== '' || $filterAction !== '' || $filterUser !== '' || $filterDate !== ''): ?>
-                    <a href="activity.php" class="btn btn-outline" style="height: 38px; display: inline-flex; align-items: center;" title="Clear Filters">
+                    <a href="activity.php" class="btn btn-outline" style="height: 38px; display: inline-flex; align-items: center;" title="<?= e(__('Clear Filters')) ?>">
                         <i class="fa-solid fa-xmark"></i>
                     </a>
                 <?php endif; ?>
@@ -367,20 +367,20 @@ require_once __DIR__ . '/includes/topbar.php';
 <!-- LOGS TABLE CARD -->
 <div class="card">
     <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
-        <h2 class="card-title"><i class="fa-solid fa-list-check" style="margin-right: 8px;"></i>System Activity Records (<?= number_format($totalRows) ?>)</h2>
-        <span class="text-muted" style="font-size: 0.82rem;">Page <?= $page ?> of <?= $totalPages ?></span>
+        <h2 class="card-title"><i class="fa-solid fa-list-check" style="margin-inline-end: 8px;"></i><?= e(__('System Activity Records')) ?> (<?= number_format($totalRows) ?>)</h2>
+        <span class="text-muted" style="font-size: 0.82rem;"><?= e(__('Page :p of :total', [':p' => $page, ':total' => $totalPages])) ?></span>
     </div>
     
     <div class="table-responsive">
         <table class="table" style="vertical-align: middle;">
             <thead>
                 <tr>
-                    <th style="width: 135px;">Timestamp</th>
-                    <th style="width: 190px;">Initiator</th>
-                    <th style="width: 170px;">Event Action</th>
-                    <th>Activity Description</th>
-                    <th style="width: 140px;">Related Order</th>
-                    <th style="width: 110px;">IP Address</th>
+                    <th style="width: 135px;"><?= e(__('Timestamp')) ?></th>
+                    <th style="width: 190px;"><?= e(__('Initiator')) ?></th>
+                    <th style="width: 170px;"><?= e(__('Event Action')) ?></th>
+                    <th><?= e(__('Activity Description')) ?></th>
+                    <th style="width: 140px;"><?= e(__('Related Order')) ?></th>
+                    <th style="width: 110px;"><?= e(__('IP Address')) ?></th>
                 </tr>
             </thead>
             <tbody>
@@ -388,8 +388,8 @@ require_once __DIR__ . '/includes/topbar.php';
                     <tr>
                         <td colspan="6" class="empty-state" style="padding: 40px; text-align: center;">
                             <i class="fa-solid fa-folder-open" style="font-size: 2rem; color: #cbd5e1; margin-bottom: 12px; display: block;"></i>
-                            <strong style="color: var(--text-color); font-size: 1rem;">No activity log records found</strong>
-                            <p style="color: var(--text-muted); font-size: 0.85rem; margin: 4px 0 0;">Try adjusting your search criteria or date filter.</p>
+                            <strong style="color: var(--text-color); font-size: 1rem;"><?= e(__('No activity log records found')) ?></strong>
+                            <p style="color: var(--text-muted); font-size: 0.85rem; margin: 4px 0 0;"><?= e(__('Try adjusting your search criteria or date filter.')) ?></p>
                         </td>
                     </tr>
                 <?php else: ?>
@@ -405,7 +405,7 @@ require_once __DIR__ . '/includes/topbar.php';
                                 <?= date('h:i A', $timeStr) ?>
                             </div>
                             <div style="font-size: 0.74rem; color: var(--text-muted);">
-                                <?= $isToday ? '<span style="color:#10b981; font-weight:600;">Today</span>' : date('M d, Y', $timeStr) ?>
+                                <?= $isToday ? '<span style="color:#10b981; font-weight:600;">' . e(__('Today')) . '</span>' : date('M d, Y', $timeStr) ?>
                             </div>
                         </td>
 
@@ -417,15 +417,15 @@ require_once __DIR__ . '/includes/topbar.php';
                                 </div>
                                 <div>
                                     <div class="user-meta-name">
-                                        <?= $log['user_name'] ? e($log['user_name']) : '<span style="color:#64748b; font-style:italic;">System / Webhook</span>' ?>
+                                        <?= $log['user_name'] ? e($log['user_name']) : '<span style="color:#64748b; font-style:italic;">' . e(__('System / Webhook')) . '</span>' ?>
                                     </div>
                                     <div class="user-meta-role">
                                         <?php if ($log['user_role'] === 'super_admin'): ?>
-                                            <span style="color:#6366f1; font-weight:500;">Super Admin</span>
+                                            <span style="color:#6366f1; font-weight:500;"><?= e(__('Super Admin')) ?></span>
                                         <?php elseif ($log['user_role'] === 'branch_manager'): ?>
-                                            <span style="color:#0284c7; font-weight:500;">Branch Manager</span>
+                                            <span style="color:#0284c7; font-weight:500;"><?= e(__('Branch Manager')) ?></span>
                                         <?php else: ?>
-                                            <span>Automated Task</span>
+                                            <span><?= e(__('Automated Task')) ?></span>
                                         <?php endif; ?>
                                     </div>
                                 </div>
@@ -454,7 +454,7 @@ require_once __DIR__ . '/includes/topbar.php';
                             </div>
                             <?php if (!empty($log['branch_name'])): ?>
                                 <div style="margin-top: 3px; font-size: 0.75rem; color: #64748b;">
-                                    <i class="fa-solid fa-store" style="margin-right: 4px; opacity: 0.7;"></i><?= e($log['branch_name']) ?>
+                                    <i class="fa-solid fa-store" style="margin-inline-end: 4px; opacity: 0.7;"></i><?= e($log['branch_name']) ?>
                                 </div>
                             <?php endif; ?>
                         </td>
@@ -462,7 +462,7 @@ require_once __DIR__ . '/includes/topbar.php';
                         <!-- Related Order -->
                         <td>
                             <?php if (!empty($log['order_id'])): ?>
-                                <a href="order_details.php?id=<?= (int)$log['order_id'] ?>" class="log-order-tag" title="View Order Details">
+                                <a href="order_details.php?id=<?= (int)$log['order_id'] ?>" class="log-order-tag" title="<?= e(__('View Order Details')) ?>">
                                     <i class="fa-solid fa-file-invoice" style="font-size: 0.7rem;"></i>
                                     <?= e($log['order_number'] ?: ('#' . $log['order_id'])) ?>
                                 </a>
@@ -474,9 +474,9 @@ require_once __DIR__ . '/includes/topbar.php';
                         <!-- IP Address -->
                         <td>
                             <?php if (!empty($log['ip_address'])): ?>
-                                <span class="log-ip-badge" title="IP Address"><?= e($log['ip_address']) ?></span>
+                                <span class="log-ip-badge" title="<?= e(__('IP Address')) ?>"><?= e($log['ip_address']) ?></span>
                             <?php else: ?>
-                                <span class="text-muted" style="font-size: 0.8rem;">Local</span>
+                                <span class="text-muted" style="font-size: 0.8rem;"><?= e(__('Local')) ?></span>
                             <?php endif; ?>
                         </td>
                     </tr>
@@ -499,7 +499,7 @@ require_once __DIR__ . '/includes/topbar.php';
                 };
             ?>
             <?php if ($page > 1): ?>
-                <a href="<?= $buildPageUrl($page - 1) ?>" class="btn btn-sm btn-outline">&laquo; Prev</a>
+                <a href="<?= $buildPageUrl($page - 1) ?>" class="btn btn-sm btn-outline">&laquo; <?= e(__('Previous')) ?></a>
             <?php endif; ?>
 
             <?php
@@ -527,7 +527,7 @@ require_once __DIR__ . '/includes/topbar.php';
             ?>
 
             <?php if ($page < $totalPages): ?>
-                <a href="<?= $buildPageUrl($page + 1) ?>" class="btn btn-sm btn-outline">Next &raquo;</a>
+                <a href="<?= $buildPageUrl($page + 1) ?>" class="btn btn-sm btn-outline"><?= e(__('Next')) ?> &raquo;</a>
             <?php endif; ?>
         </div>
     </div>
