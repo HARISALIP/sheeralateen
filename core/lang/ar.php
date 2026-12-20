@@ -569,6 +569,12 @@ return [
     'Try adjusting your search criteria or date filter.' => 'جرّب تعديل معايير البحث أو فلتر التاريخ.',
     'System / Webhook' => 'النظام / ويب هوك',
     'Automated Task' => 'مهمة تلقائية',
+    'Showing technical sync, webhook, and developer logs.' => 'عرض سجلات المزامنة والويب هوك والسجلات التقنية للمطورين.',
+    'Track staff actions, logins, order updates, and inventory changes. Technical sync logs are hidden by default.' => 'متابعة إجراءات الموظفين وتسجيلات الدخول وتحديثات الطلبات والمخزون. السجلات التقنية مخفية افتراضياً.',
+    'Back to Business Log' => 'العودة لسجل العمليات',
+    'View technical sync & webhook logs' => 'عرض سجلات المزامنة والويب هوك التقنية',
+    'Developer / System Logs' => 'سجلات المطور / النظام',
+    '🛠️ System & Developer Logs' => '🛠️ سجلات النظام والمطور',
 
     // Settings
     'System Settings' => 'إعدادات النظام',

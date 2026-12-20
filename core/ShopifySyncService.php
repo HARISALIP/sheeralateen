@@ -422,9 +422,21 @@ class ShopifySyncService
                 $stats['processed']++;
 
             } catch (Exception $e) {
-                $this->queue->markFailed($job['id'], $e->getMessage());
+                $errMsg = $e->getMessage();
+                $isPermanent = (
+                    stripos($errMsg, 'HTTP 404') !== false
+                    || stripos($errMsg, 'Order not found') !== false
+                    || stripos($errMsg, 'Missing remote_entity_id') !== false
+                );
+                $this->queue->markFailed($job['id'], $errMsg, $isPermanent);
                 $stats['failed']++;
-                ActivityLogger::log(null, 'sync_queue_failed', "Job #{$job['id']} failed: " . $e->getMessage(), null, $job['local_entity_id']);
+
+                // Log only on first failure or permanent stop to avoid flooding activity_logs
+                $retryCount = (int)($job['retry_count'] ?? 0);
+                if ($isPermanent || $retryCount === 0) {
+                    $suffix = $isPermanent ? ' (permanently stopped)' : '';
+                    ActivityLogger::log(null, 'sync_queue_failed', "Job #{$job['id']} failed{$suffix}: " . $errMsg, null, $job['local_entity_id']);
+                }
             }
         }
 

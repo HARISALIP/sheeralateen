@@ -69,7 +69,7 @@ try {
 
         $newLocalStatus = $leajlakStatusMap[strtolower($leajlakStatus)];
 
-        $stmt = $db->prepare("SELECT id, order_number, current_status FROM orders WHERE (shopify_order_id = :sid OR order_number = :sid_on OR order_number LIKE :sid_like) AND deleted_at IS NULL LIMIT 1");
+        $stmt = $db->prepare("SELECT id, shopify_order_id, order_number, current_status FROM orders WHERE (shopify_order_id = :sid OR order_number = :sid_on OR order_number LIKE :sid_like) AND deleted_at IS NULL LIMIT 1");
         $stmt->execute([":sid" => $shopifyOrderId, ":sid_on" => $shopifyOrderId, ":sid_like" => "%" . $shopifyOrderId . "%"]);
         $order = $stmt->fetch();
 
@@ -78,9 +78,10 @@ try {
             break;
         }
 
-        $localOrderId  = (int) $order["id"];
-        $orderNumber   = (string) $order["order_number"];
-        $currentStatus = (string) $order["current_status"];
+        $localOrderId       = (int) $order["id"];
+        $realShopifyOrderId = !empty($order["shopify_order_id"]) ? (string) $order["shopify_order_id"] : null;
+        $orderNumber        = (string) $order["order_number"];
+        $currentStatus      = (string) $order["current_status"];
 
         $finalStatusUpdate = "";
         $paymentUpdate = "";
@@ -103,16 +104,20 @@ try {
             ":notes" => "Leajlak webhook: " . $leajlakStatus . ($dspOrderId ? " (DSP order #{$dspOrderId})" : ""),
         ]);
 
-        $queue = new SyncQueue($db);
-        $queue->enqueue("order", $localOrderId, $shopifyOrderId, "push_status");
-        if ($newLocalStatus === "Delivered") {
-            $queue->enqueue("order", $localOrderId, $shopifyOrderId, "push_payment");
+        if ($realShopifyOrderId !== null) {
+            $queue = new SyncQueue($db);
+            $queue->enqueue("order", $localOrderId, $realShopifyOrderId, "push_status");
+            if ($newLocalStatus === "Delivered") {
+                $queue->enqueue("order", $localOrderId, $realShopifyOrderId, "push_payment");
+            }
+            try {
+                $api  = new ShopifyService($db);
+                $sync = new ShopifySyncService($db, $api, $queue);
+                $sync->processQueue(5);
+            } catch (Throwable $syncEx) {
+                error_log("webhooks/leajlak.php sync error: " . $syncEx->getMessage());
+            }
         }
-        try {
-            $api  = new ShopifyService($db);
-            $sync = new ShopifySyncService($db, $api, $queue);
-            $sync->processQueue(5);
-        } catch (Exception $syncEx) {}
 
         ActivityLogger::log(null, "leajlak_status_update", "Order {$orderNumber}: {$currentStatus} -> {$newLocalStatus}", null, $localOrderId);
         $processed = 1;

@@ -20,6 +20,9 @@ $page = max(1, (int)($_GET['page'] ?? 1));
 $limit = 30;
 $offset = ($page - 1) * $limit;
 
+// Technical / developer-only action condition (hidden from default admin view)
+$techCondition = "(al.action LIKE 'sync_queue%' OR al.action LIKE 'shopify_sync%' OR al.action LIKE 'cron_%' OR al.action LIKE 'geocoding_%' OR al.action LIKE 'webhook_%' OR al.action = 'developer_settings_updated')";
+
 $where = ["1=1"];
 $params = [];
 
@@ -43,10 +46,15 @@ if ($filterAction !== '') {
         $where[] = "al.action IN ('login', 'logout', 'password_changed', 'login_failed')";
     } elseif ($filterAction === 'errors') {
         $where[] = "(al.action LIKE '%failed%' OR al.action LIKE '%error%' OR al.description LIKE '%error%' OR al.description LIKE '%failed%')";
+    } elseif ($filterAction === 'system_logs') {
+        $where[] = $techCondition;
     } else {
         $where[] = "al.action = :act";
         $params[':act'] = $filterAction;
     }
+} elseif ($filterUser !== 'system') {
+    // Default Admin view: hide technical webhook/sync noise
+    $where[] = "NOT {$techCondition}";
 }
 
 if ($filterUser !== '') {
@@ -113,10 +121,12 @@ $stmtLogs->execute();
 $logs = $stmtLogs->fetchAll(PDO::FETCH_ASSOC);
 
 // --- STATS ---
-$totalEventsToday = (int)$db->query("SELECT COUNT(*) FROM activity_logs WHERE DATE(created_at) = CURDATE()")->fetchColumn();
-$totalErrors = (int)$db->query("SELECT COUNT(*) FROM activity_logs WHERE action LIKE '%failed%' OR action LIKE '%error%'")->fetchColumn();
+$notTech = str_replace('al.', '', $techCondition);
+$totalEventsToday = (int)$db->query("SELECT COUNT(*) FROM activity_logs WHERE DATE(created_at) = CURDATE() AND NOT {$notTech}")->fetchColumn();
+$totalErrors = (int)$db->query("SELECT COUNT(*) FROM activity_logs WHERE (action LIKE '%failed%' OR action LIKE '%error%') AND NOT {$notTech}")->fetchColumn();
+$totalDevErrors = (int)$db->query("SELECT COUNT(*) FROM activity_logs WHERE {$notTech}")->fetchColumn();
 $totalLogins = (int)$db->query("SELECT COUNT(*) FROM activity_logs WHERE action = 'login'")->fetchColumn();
-$totalAllEvents = (int)$db->query("SELECT COUNT(*) FROM activity_logs")->fetchColumn();
+$totalAllEvents = (int)$db->query("SELECT COUNT(*) FROM activity_logs WHERE NOT {$notTech}")->fetchColumn();
 
 // --- USERS FOR FILTER DROPDOWN ---
 $filterUsersList = $db->query("SELECT id, name, role FROM users WHERE deleted_at IS NULL ORDER BY name ASC")->fetchAll(PDO::FETCH_ASSOC);
@@ -247,9 +257,16 @@ require_once __DIR__ . '/includes/topbar.php';
 <div class="page-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
     <div>
         <h1 class="page-title"><i class="fa-solid fa-clock-rotate-left" style="color: var(--primary); margin-inline-end: 8px;"></i><?= e(__('Activity Log')) ?></h1>
-        <p class="page-subtitle"><?= e(__('Track real-time system events, staff actions, status updates, and delivery integration logs.')) ?></p>
+        <p class="page-subtitle"><?= e($filterAction === 'system_logs' ? __('Showing technical sync, webhook, and developer logs.') : __('Track staff actions, logins, order updates, and inventory changes. Technical sync logs are hidden by default.')) ?></p>
     </div>
-    <div>
+    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <?php if ($filterAction === 'system_logs'): ?>
+            <a href="activity.php" class="btn btn-primary"><i class="fa-solid fa-users" style="margin-inline-end: 5px;"></i><?= e(__('Back to Business Log')) ?></a>
+        <?php else: ?>
+            <a href="activity.php?action_type=system_logs" class="btn btn-outline" title="<?= e(__('View technical sync & webhook logs')) ?>">
+                <i class="fa-solid fa-screwdriver-wrench" style="margin-inline-end: 5px;"></i><?= e(__('Developer / System Logs')) ?> (<?= number_format($totalDevErrors) ?>)
+            </a>
+        <?php endif; ?>
         <a href="dashboard.php" class="btn btn-outline"><i class="fa-solid fa-house" style="margin-inline-end: 5px;"></i><?= e(__('Dashboard')) ?></a>
     </div>
 </div>
@@ -319,6 +336,7 @@ require_once __DIR__ . '/includes/topbar.php';
                     <option value="inventory" <?= $filterAction === 'inventory' ? 'selected' : '' ?>><?= e(__('Inventory Adjustments')) ?></option>
                     <option value="auth" <?= $filterAction === 'auth' ? 'selected' : '' ?>><?= e(__('Logins & Security')) ?></option>
                     <option value="errors" <?= $filterAction === 'errors' ? 'selected' : '' ?>><?= e(__('⚠️ Errors & Warnings Only')) ?></option>
+                    <option value="system_logs" <?= $filterAction === 'system_logs' ? 'selected' : '' ?>><?= e(__('🛠️ System & Developer Logs')) ?></option>
                 </select>
             </div>
 

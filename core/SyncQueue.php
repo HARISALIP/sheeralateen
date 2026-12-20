@@ -113,17 +113,29 @@ class SyncQueue
 
     /**
      * Mark a job as failed, increment retry count, set next retry.
+     * Pass $permanent = true for non-retryable errors (e.g., Shopify HTTP 404).
      */
-    public function markFailed(int $jobId, string $errorMessage): void
+    public function markFailed(int $jobId, string $errorMessage, bool $permanent = false): void
     {
-        $stmt = $this->db->prepare("
-            UPDATE sync_queue 
-            SET status = 'failed',
-                error_message = :error_message,
-                retry_count = retry_count + 1,
-                next_retry_at = DATE_ADD(NOW(), INTERVAL (POWER(2, retry_count) * 5) MINUTE) -- Exponential backoff (5, 10, 20, 40...)
-            WHERE id = :id
-        ");
+        if ($permanent) {
+            $stmt = $this->db->prepare("
+                UPDATE sync_queue
+                SET status = 'failed',
+                    error_message = :error_message,
+                    retry_count = 5,
+                    next_retry_at = NULL
+                WHERE id = :id
+            ");
+        } else {
+            $stmt = $this->db->prepare("
+                UPDATE sync_queue 
+                SET status = 'failed',
+                    error_message = :error_message,
+                    retry_count = retry_count + 1,
+                    next_retry_at = DATE_ADD(NOW(), INTERVAL (POWER(2, retry_count) * 5) MINUTE) -- Exponential backoff (5, 10, 20, 40...)
+                WHERE id = :id
+            ");
+        }
         $stmt->execute([
             ':id' => $jobId,
             ':error_message' => $errorMessage
